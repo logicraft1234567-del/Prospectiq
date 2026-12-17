@@ -1,0 +1,12 @@
+.env
+*.sqlite3
+__pycache__/
+*.pyc
+staticfiles/
+node_modules/
+media/
+.venv/
+venv/
+.DS_Store
+tools/cinematic/out/
+tools/cinematic/_frames_*/

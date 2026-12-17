@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% load piq %}
+{% block title %}Reports{% endblock %}
+{% block crumb %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="h-page">Reports</h1><p>One short report for each company you researched. It only uses pages ProspectIQ actually read.</p></div>
+  <div class="inline-flex rounded-xl p-1" style="background:var(--surface-2)" role="group" aria-label="Filter by fit">
+    <a class="btn btn-sm {% if not band %}btn-primary{% else %}btn-ghost{% endif %}" style="border:0" href="?">All</a><a class="btn btn-sm {% if band == 'high' %}btn-primary{% else %}btn-ghost{% endif %}" style="border:0" href="?band=high">Strong</a><a class="btn btn-sm {% if band == 'medium' %}btn-primary{% else %}btn-ghost{% endif %}" style="border:0" href="?band=medium">Possible</a><a class="btn btn-sm {% if band == 'low' %}btn-primary{% else %}btn-ghost{% endif %}" style="border:0" href="?band=low">Weak</a></div></div>
+{% if rows %}<div class="grid lg:grid-cols-2 gap-5" data-stagger>{% for r in rows %}
+  <a href="{% url 'crm:prospect_detail' r.p.pk %}" class="card card-pad card-hover spot block" style="text-decoration:none;color:inherit">
+    <div class="flex gap-4">{% score_ring r.p.score 64 %}<div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h2 class="font-display font-semibold text-lg">{{ r.p.name }}</h2><span class="badge {{ r.p.status|status_class }}">{{ r.p.get_status_display }}</span></div>
+      <p class="text-xs faint">{{ r.p.domain }}{% if r.p.industry %} · {{ r.p.industry }}{% endif %} · researched {{ r.p.last_researched_at|timesince }} ago</p></div></div>
+    <p class="text-sm muted mt-3 line-clamp-3">{{ r.report.summary }}</p>
+    <div class="flex flex-wrap gap-2 mt-4"><span class="badge b-ok">{{ r.verified }} confirmed</span><span class="badge b-neutral">{{ r.total }} finding{{ r.total|pluralize }}</span><span class="badge b-info">{{ r.signals }} buying signal{{ r.signals|pluralize }}</span>{% if r.p.score_label %}<span class="badge b-neutral">{{ r.p.score_label }}</span>{% endif %}</div>
+  </a>{% endfor %}</div>
+  {% if page.has_other_pages %}<div class="flex justify-between mt-5"><span class="text-sm muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span><div class="flex gap-2">{% if page.has_previous %}<a class="btn btn-ghost btn-sm" href="?band={{ band }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}{% if page.has_next %}<a class="btn btn-ghost btn-sm" href="?band={{ band }}&page={{ page.next_page_number }}">Next</a>{% endif %}</div></div>{% endif %}
+{% else %}<div class="card">{% include "partials/empty.html" with title="No reports yet" text="A report is created when ProspectIQ finishes researching a company. Find a company, then choose Run research." cta_url="/discover/" cta_label="Find companies" %}</div>{% endif %}
+{% endblock %}

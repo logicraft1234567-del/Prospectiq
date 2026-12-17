@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% block title %}Map CSV columns{% endblock %}
+{% block crumb %}Discover Prospects · CSV{% endblock %}
+{% block content %}
+<h1 class="h-page mb-1">Map your columns</h1>
+<p class="muted mb-6">{{ filename }} · {{ total }} row{{ total|pluralize }}. Match each field, then validate before importing.</p>
+<form method="post" class="form" novalidate>{% csrf_token %}
+<div class="grid lg:grid-cols-[360px_1fr] gap-6 items-start">
+  <section class="card card-pad"><h2 class="font-display font-semibold mb-4">Column mapping</h2>
+    <div class="space-y-3">{% for key, label, idx in field_rows %}
+      <div><label for="map_{{ key }}">{{ label }}</label><select name="map_{{ key }}" id="map_{{ key }}"><option value="">— not in file —</option>{% for h in header %}<option value="{{ forloop.counter0 }}" {% if idx == forloop.counter0 %}selected{% endif %}>{{ h }}</option>{% endfor %}</select></div>{% endfor %}</div>
+    <button class="btn btn-ghost w-full mt-5" name="action" value="validate" type="submit" data-loading-text="Validating…"><i data-lucide="shield-check"></i>Validate rows</button>
+  </section>
+  <section class="space-y-5">
+    <div class="card"><div class="card-pad pb-2"><h2 class="font-display font-semibold">File preview</h2><p class="text-sm muted">First 5 rows.</p></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr>{% for h in header %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for r in preview %}<tr>{% for c in r %}<td>{{ c|truncatechars:40 }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></div>
+    {% if report %}
+    <div class="card"><div class="card-pad pb-3 flex flex-wrap items-center gap-3"><h2 class="font-display font-semibold mr-auto">Validation</h2>
+      <span class="badge b-ok">{{ summary.valid }} ready</span><span class="badge b-warn">{{ summary.duplicate }} duplicate</span><span class="badge b-danger">{{ summary.invalid }} invalid</span></div>
+      <div class="tbl-wrap" style="max-height:340px;overflow:auto"><table class="tbl"><thead><tr><th>Line</th><th>Company</th><th>Website</th><th>Result</th></tr></thead><tbody>
+        {% for r in report %}<tr><td>{{ r.line }}</td><td>{{ r.record.name|default:"—" }}</td><td>{{ r.record.website|default:"—" }}</td><td>{% if r.status == 'valid' %}<span class="badge b-ok">Ready</span>{% else %}<span class="badge {% if r.status == 'duplicate' %}b-warn{% else %}b-danger{% endif %}">{{ r.status|title }}</span> <span class="text-xs muted">{{ r.errors|join:" " }}</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+      <div class="card-pad pt-4"><button class="btn btn-primary" name="action" value="import" type="submit" {% if not summary.valid %}disabled{% endif %} data-loading-text="Importing…"><i data-lucide="check"></i>Import {{ summary.valid }} valid prospect{{ summary.valid|pluralize }}</button>
+      {% if summary.duplicate or summary.invalid %}<p class="text-sm muted mt-2">{{ summary.duplicate|add:summary.invalid }} row(s) will be skipped and listed in the results.</p>{% endif %}</div></div>
+    {% endif %}
+  </section>
+</div></form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<h1 class="font-display text-3xl font-bold">Create your account</h1>
+<p class="muted mt-2 mb-7">Free to start. Manual entry and CSV import work without any API keys.</p>
+<form method="post" class="form space-y-4" novalidate>
+  {% csrf_token %}
+  {% for f in form %}{% include "partials/field.html" with field=f %}{% endfor %}
+  <button class="btn btn-primary w-full" type="submit" data-loading-text="Creating account…">Create account</button>
+</form>
+<p class="text-sm muted text-center mt-8">Already registered? <a href="{% url 'accounts:login' %}" class="font-semibold">Sign in</a></p>
+{% endblock %}

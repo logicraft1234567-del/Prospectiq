@@ -1,0 +1,55 @@
+{% extends "app_base.html" %}
+{% load piq static %}
+{% block title %}Home{% endblock %}
+{% block crumb %}Home{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="h-page">Welcome{% if request.user.first_name %}, {{ request.user.first_name }}{% endif %}</h1><p>Here's where things stand, and what to do next.</p></div></div>
+
+<section class="next-step beam mb-5" aria-label="Your next step">
+  <span class="beam-ring" aria-hidden="true"><i></i></span>
+  <div class="grid place-items-center rounded-2xl flex-none" style="width:52px;height:52px;background:rgba(255,255,255,.1)"><i data-lucide="{{ next.icon }}" style="width:24px;height:24px;color:#22D3EE"></i></div>
+  <div class="flex-1 min-w-[240px]"><p class="eyebrow" style="color:#7FA3FF">Your next step</p><h2>{{ next.title }}</h2><p>{{ next.text }}</p></div>
+  <a href="{{ next.url }}" class="btn btn-primary">{{ next.cta }}<i data-lucide="arrow-right"></i></a>
+</section>
+
+<nav class="steps mb-6" aria-label="Progress" data-stagger>
+  {% for label, sub, url, done in steps %}<a href="{{ url }}" class="step {% if done %}done{% elif forloop.counter0 == current_step %}now{% endif %}"><span class="n">{% if done %}<i data-lucide="check" style="width:14px;height:14px"></i>{% else %}{{ forloop.counter }}{% endif %}</span><span><strong class="text-sm">{{ label }}</strong><small>{{ sub }}</small></span></a>{% endfor %}
+</nav>
+
+{% if not total %}
+  <div class="card"><div class="grid md:grid-cols-2 items-center">
+    <div class="p-8 md:p-10"><h2 class="font-display text-2xl">Nothing here yet, and that's fine.</h2><p class="muted mt-3">Your numbers appear here once you add companies. No made-up figures, ever. This workspace is empty on purpose.</p></div>
+    <div class="p-6 hidden md:block"><video class="rounded-xl w-full" style="box-shadow:var(--shadow)" autoplay muted loop playsinline poster="{% static 'img/frames/frame-icp.jpg' %}"><source src="{% static 'video/icp.mp4' %}" type="video/mp4"></video></div></div></div>
+{% else %}
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6" data-stagger>
+  <div class="stat spot"><div class="ico"><i data-lucide="building-2"></i></div><div class="num text-3xl mt-3" data-count="{{ total }}">{{ total }}</div><p class="text-sm muted">Companies saved</p></div>
+  <div class="stat spot"><div class="ico" style="background:var(--ok-soft);color:var(--ok)"><i data-lucide="badge-check"></i></div><div class="num text-3xl mt-3" data-count="{{ qualified }}">{{ qualified }}</div><p class="text-sm muted">Good fits</p></div>
+  <div class="stat spot"><div class="ico" style="background:var(--warn-soft);color:var(--warn)"><i data-lucide="eye"></i></div><div class="num text-3xl mt-3" data-count="{{ awaiting }}">{{ awaiting }}</div><p class="text-sm muted">Need your review</p></div>
+  <div class="stat spot"><div class="ico" style="background:var(--accent-soft);color:var(--accent)"><i data-lucide="send"></i></div><div class="num text-3xl mt-3" data-count="{{ drafts }}">{{ drafts }}</div><p class="text-sm muted">Messages drafted</p></div>
+</div>
+<div class="grid lg:grid-cols-3 gap-5 mb-5" data-stagger>
+  <section class="card card-pad" data-chart-card><div class="flex items-center justify-between mb-3"><div><h2 class="font-display font-semibold">How well they fit</h2><p class="text-xs muted">Fit score, from 0 to 100</p></div><button class="btn btn-ghost btn-sm" data-chart-toggle aria-pressed="false">Table</button></div>
+    <div class="chart-box" style="height:210px"><canvas id="ch-qual" role="img" aria-label="Companies by fit score"></canvas></div>
+    <table class="tbl chart-table" hidden><thead><tr><th>Fit</th><th>Companies</th></tr></thead><tbody><tr><td>Great (70+)</td><td>{{ bands.high }}</td></tr><tr><td>Maybe (50–69)</td><td>{{ bands.medium }}</td></tr><tr><td>Weak (under 50)</td><td>{{ bands.low }}</td></tr><tr><td>Not scored yet</td><td>{{ bands.unscored }}</td></tr></tbody></table></section>
+  <section class="card card-pad" data-chart-card><div class="flex items-center justify-between mb-3"><div><h2 class="font-display font-semibold">Where they came from</h2><p class="text-xs muted">How each company was added</p></div><button class="btn btn-ghost btn-sm" data-chart-toggle aria-pressed="false">Table</button></div>
+    <div class="chart-box" style="height:210px"><canvas id="ch-src" role="img" aria-label="Companies by source"></canvas></div>
+    <table class="tbl chart-table" hidden><thead><tr><th>Source</th><th>Companies</th></tr></thead><tbody>{% for s in sources %}<tr><td>{{ s.source|title }}</td><td>{{ s.n }}</td></tr>{% endfor %}</tbody></table></section>
+  <section class="card card-pad"><h2 class="font-display font-semibold mb-1">What the AI did</h2><p class="text-xs muted mb-3">Steps completed so far</p>
+    {% if agent_stats %}<ul class="space-y-2.5">{% for a in agent_stats %}<li class="flex items-center gap-3 text-sm"><span class="flex-1">{{ a.agent }}</span><span class="num">{{ a.n }}</span>{% if a.failed %}<span class="badge b-danger">{{ a.failed }} failed</span>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="text-sm muted">Nothing yet. Research a company to see this fill in.</p>{% endif %}<a href="{% url 'insights:activity' %}" class="btn btn-ghost btn-sm mt-4">See research activity</a></section>
+</div>
+<div class="grid lg:grid-cols-2 gap-5" data-stagger>
+  <section class="card card-pad"><h2 class="font-display font-semibold mb-3">Best matches</h2>
+    {% for p in top %}<a href="{% url 'crm:prospect_detail' p.pk %}" class="flex items-center gap-3 rounded-xl p-2.5 mb-1.5" style="text-decoration:none;color:inherit;background:var(--surface-2)">{% score_ring p.score 44 %}<div class="min-w-0 flex-1"><strong class="text-sm block truncate">{{ p.name }}</strong><span class="text-xs faint">{{ p.industry|default:p.domain }}</span></div><span class="badge {{ p.status|status_class }}">{{ p.get_status_display }}</span></a>
+    {% empty %}<p class="text-sm muted">Scored companies appear here after research.</p>{% endfor %}</section>
+  <section class="card card-pad"><h2 class="font-display font-semibold mb-3">Recent work</h2>
+    {% for j in recent_jobs %}<a href="{% url 'insights:job_detail' j.pk %}" class="flex items-center gap-3 rounded-xl p-2.5 mb-1.5" style="text-decoration:none;color:inherit;background:var(--surface-2)"><span class="badge {{ j.status|status_class }}">{% if j.active %}<span class="dot pulse"></span>{% endif %}{{ j.get_status_display }}</span><span class="text-sm flex-1 truncate">{{ j.title|default:j.get_kind_display }}</span><span class="text-xs faint">{{ j.created_at|timesince }} ago</span></a>
+    {% empty %}<p class="text-sm muted">No research yet.</p>{% endfor %}
+    {% if due %}<h3 class="eyebrow mt-5 mb-2">Follow-ups due soon</h3>{% for f in due %}<a href="{% url 'crm:prospect_detail' f.prospect.pk %}?tab=notes" class="block text-sm py-1">{{ f.due_date|date:"M d" }} · {{ f.prospect.name }}: {{ f.note|default:"Follow up" }}</a>{% endfor %}{% endif %}</section>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if total %}<script src="{% static 'vendor/chart.umd.js' %}"></script>
+<script>addEventListener('load',function(){
+ piq.chart('ch-qual',{type:'doughnut',data:{labels:['Great (70+)','Maybe (50–69)','Weak (under 50)','Not scored'],datasets:[{data:[{{ bands.high }},{{ bands.medium }},{{ bands.low }},{{ bands.unscored }}]}]},options:{cutout:'68%'}},{colors:['--ok','--brand','--warn','--surface-3']});
+ piq.chart('ch-src',{type:'bar',data:{labels:{{ source_json|safe }}.labels,datasets:[{label:'Companies',data:{{ source_json|safe }}.values}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{grid:{display:false}}}}});});</script>{% endif %}{% endblock %}

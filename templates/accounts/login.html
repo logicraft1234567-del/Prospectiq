@@ -1,0 +1,16 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h1 class="font-display text-3xl font-bold">Welcome back</h1>
+<p class="muted mt-2 mb-7">Sign in to continue prospecting.</p>
+<form method="post" class="form space-y-4" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">Email or password is incorrect. Check both and try again.</div>{% endif %}
+  <div><label for="id_username">Email</label><input type="email" name="username" id="id_username" autocomplete="username" autofocus required value="{{ form.username.value|default:'' }}"></div>
+  <div><label for="id_password">Password</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-primary w-full" type="submit" data-loading-text="Signing in…">Sign in</button>
+  <p class="text-sm text-center"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
+</form>
+<p class="text-sm muted text-center mt-8">New to ProspectIQ? <a href="{% url 'accounts:register' %}" class="font-semibold">Create an account</a></p>
+{% endblock %}

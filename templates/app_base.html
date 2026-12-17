@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body %}
+<aside class="sidebar" id="sidebar" aria-label="Primary">
+  <div class="px-5 pt-5 pb-4 flex items-center gap-3">
+    <a href="{% url 'insights:overview' %}" class="flex items-center gap-2.5" style="text-decoration:none" aria-label="ProspectIQ home">
+      <img class="logo-dark-only" src="{% static 'img/emblem-glow.jpg' %}" width="38" height="38" style="width:38px;height:38px;object-fit:cover;border-radius:10px" alt="">
+      <span class="font-display font-bold text-[1.02rem] tracking-tight sb-hide" style="color:#fff">PROSPECT<span style="color:#22D3EE">IQ</span></span>
+    </a>
+    <button class="btn btn-icon ml-auto lg:hidden" style="color:#fff;background:rgba(255,255,255,.08)" data-nav-close aria-label="Close menu"><i data-lucide="x"></i></button>
+  </div>
+  <nav class="px-3 flex-1 overflow-y-auto" aria-label="Main">
+    {% for url, label, icon, key in nav_items %}
+      <a class="nav-link {% if active == key %}active{% endif %}" href="{% url url %}" title="{{ label }}" {% if active == key %}aria-current="page"{% endif %}>
+        <i data-lucide="{{ icon }}"></i><span>{{ label }}</span>
+        {% if key == 'activity' and active_jobs_count %}<span class="ml-auto badge b-info sb-hide"><span class="dot pulse"></span>{{ active_jobs_count }}</span>{% endif %}
+      </a>
+    {% endfor %}
+  </nav>
+  <div class="px-3 pb-2 hidden lg:block"><button class="nav-link w-full" id="sb-toggle" type="button" aria-label="Collapse sidebar" style="background:none;border:0;cursor:pointer"><i data-lucide="panel-left-close"></i><span>Collapse</span></button></div>
+  <div class="p-3 m-3 rounded-xl" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07)">
+    <div class="flex items-center gap-3">
+      <div class="grid place-items-center rounded-lg font-display font-bold text-white flex-none" style="width:34px;height:34px;background:var(--primary)">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</div>
+      <div class="min-w-0 flex-1 sb-hide"><div class="text-sm font-semibold truncate" style="color:#fff">{{ request.user.first_name|default:"Account" }}</div><div class="text-xs truncate" style="color:var(--sidebar-ink)">{{ request.user.email }}</div></div>
+      <form method="post" action="{% url 'accounts:logout' %}" class="sb-hide">{% csrf_token %}<button class="btn btn-icon btn-sm" style="min-height:34px;width:34px;color:#fff;background:rgba(255,255,255,.08)" aria-label="Sign out" title="Sign out"><i data-lucide="log-out"></i></button></form>
+    </div>
+  </div>
+</aside>
+<div class="scrim" id="scrim" data-nav-close></div>
+
+<div class="main-col">
+  <header class="topbar">
+    <button class="btn btn-ghost btn-icon lg:hidden" data-nav-open aria-label="Open menu" aria-controls="sidebar"><i data-lucide="menu"></i></button>
+    <div class="min-w-0"><div class="eyebrow">{% block crumb %}Workspace{% endblock %}</div></div>
+    <div class="ml-auto flex items-center gap-2">
+      <button class="btn btn-ghost btn-sm" id="cmd-open" type="button" aria-haspopup="dialog"><i data-lucide="search"></i><span class="hidden sm:inline">Jump to…</span><span class="kbd hidden md:inline">Ctrl K</span></button>
+      <a href="{% url 'crm:discover' %}" class="btn btn-primary btn-sm hidden sm:inline-flex"><i data-lucide="plus"></i>Find companies</a>
+      <button class="btn btn-ghost btn-icon" id="theme-toggle" aria-label="Toggle colour theme" title="Toggle theme"><i data-lucide="sun-moon"></i></button>
+      <div class="relative" id="notif-wrap">
+        <button class="btn btn-ghost btn-icon relative" id="notif-btn" aria-haspopup="true" aria-expanded="false" aria-controls="notif-pop" aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">
+          <i data-lucide="bell"></i>{% if unread_count %}<span class="absolute -top-1 -right-1 grid place-items-center rounded-full text-[10px] font-bold text-white" style="min-width:18px;height:18px;background:var(--brand)">{{ unread_count }}</span>{% endif %}
+        </button>
+        <div class="pop" id="notif-pop" hidden>
+          <div class="flex items-center justify-between px-4 py-3" style="border-bottom:1px solid var(--border)">
+            <strong class="font-display text-sm">Notifications</strong>
+            {% if unread_count %}<form method="post" action="{% url 'accounts:notifications_read' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-ghost btn-sm">Mark all read</button></form>{% endif %}
+          </div>
+          <div class="max-h-[340px] overflow-y-auto">
+          {% for n in recent_notifications %}
+            <a href="{{ n.url|default:'#' }}" class="flex gap-3 px-4 py-3" style="text-decoration:none;color:inherit;border-bottom:1px solid var(--border);{% if not n.is_read %}background:var(--brand-soft){% endif %}">
+              <span class="badge b-{% if n.level == 'success' %}ok{% elif n.level == 'error' %}danger{% elif n.level == 'warning' %}warn{% else %}info{% endif %}" style="height:fit-content">{{ n.level|title }}</span>
+              <span><span class="block text-sm font-semibold">{{ n.title }}</span><span class="block text-xs muted">{{ n.message }}</span><span class="block text-[11px] faint mt-0.5">{{ n.created_at|timesince }} ago</span></span>
+            </a>
+          {% empty %}<p class="px-4 py-8 text-center text-sm muted">Nothing yet. Research and import results will appear here.</p>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="page" tabindex="-1">{% block content %}{% endblock %}</main>
+</div>
+<dialog class="cmd" id="cmd" aria-label="Jump to a page"><input id="cmd-q" type="text" placeholder="Where do you want to go?" autocomplete="off" aria-label="Search pages"><ul id="cmd-list" role="listbox">
+  {% for url, label, icon, key in nav_items %}<li><a href="{% url url %}" role="option"><i data-lucide="{{ icon }}"></i>{{ label }}</a></li>{% endfor %}
+  <li><a href="{% url 'crm:icp_new' %}" role="option"><i data-lucide="plus"></i>Describe a new ideal customer<small>action</small></a></li>
+  <li><a href="{% url 'crm:discover' %}?tab=csv" role="option"><i data-lucide="upload"></i>Upload a list of companies<small>action</small></a></li>
+  <li><a href="{% url 'crm:discover' %}?tab=manual" role="option"><i data-lucide="plus"></i>Add one company by hand<small>action</small></a></li>
+</ul></dialog>
+{% endblock %}

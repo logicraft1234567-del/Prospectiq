@@ -1,0 +1,59 @@
+{% extends "app_base.html" %}
+{% load piq %}
+{% block title %}Find companies{% endblock %}
+{% block crumb %}Find companies{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="h-page">Find companies</h1><p>Search the web, upload a list, or paste one website. Every company comes from a real source. Nothing is made up.</p></div></div>
+{% if not has_icp %}<div class="hint mb-5"><i data-lucide="target"></i><span class="flex-1">First, describe who you want as customers. It guides the search and the scoring.</span><a class="btn btn-primary btn-sm" href="{% url 'crm:icp_new' %}">Describe them</a></div>{% endif %}
+<div class="card">
+  <div class="tabs px-3" role="tablist" aria-label="Discovery methods">
+    {% for key, label in tabs %}<a role="tab" id="tab-{{ key }}" aria-selected="{% if tab == key %}true{% else %}false{% endif %}" aria-controls="panel" href="?tab={{ key }}" class="tab">{{ label }}</a>{% endfor %}
+  </div>
+  <div class="card-pad" role="tabpanel" id="panel" aria-labelledby="tab-{{ tab }}">
+  {% if tab == 'web' %}
+    {% if not has_search %}
+      <div class="alert alert-warn mb-5"><strong>Searching the web needs a search key.</strong> Add a Tavily key in <a href="{% url 'accounts:integrations' %}">Connections</a>. Until then, upload a list or add companies by hand. Those need no key.</div>
+    {% endif %}
+    <form method="post" class="form space-y-5" novalidate>{% csrf_token %}<input type="hidden" name="action" value="web">
+      <div class="grid md:grid-cols-2 gap-4">
+        {% include "partials/field.html" with field=web_form.icp %}{% include "partials/field.html" with field=web_form.industry %}
+        {% include "partials/field.html" with field=web_form.location %}{% include "partials/field.html" with field=web_form.keywords %}
+        {% include "partials/field.html" with field=web_form.max_prospects %}
+      </div>
+      <details class="collapse"><summary>More filters (optional)</summary><div class="collapse-body grid md:grid-cols-2 gap-4">
+        {% include "partials/field.html" with field=web_form.company_size %}{% include "partials/field.html" with field=web_form.business_type %}{% include "partials/field.html" with field=web_form.decision_maker_role %}
+        {% include "partials/field.html" with field=web_form.description extra_class="md:col-span-2" %}{% include "partials/field.html" with field=web_form.instructions extra_class="md:col-span-2" %}</div></details>
+      <div class="flex flex-wrap items-center gap-3"><button class="btn btn-primary" type="submit" {% if not has_search or not has_icp %}disabled aria-disabled="true"{% endif %} data-loading-text="Starting…"><i data-lucide="search"></i>Start searching</button>
+      <span class="text-sm muted">Runs in the background. You can leave this page.</span></div>
+    </form>
+  {% elif tab == 'website' %}
+    <form method="post" class="form space-y-4" style="max-width:560px" novalidate>{% csrf_token %}<input type="hidden" name="action" value="website">
+      <p class="muted text-sm">Paste a company's website. ProspectIQ reads its public pages, scores the fit and shows proof for what it finds. Pages behind a login or paywall are never opened.</p>
+      {% for f in site_form %}{% include "partials/field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit" data-loading-text="Starting…"><i data-lucide="globe"></i>Research this website</button>
+    </form>
+  {% elif tab == 'csv' %}
+    <form method="post" action="{% url 'crm:csv_upload' %}" enctype="multipart/form-data" class="form" style="max-width:560px">{% csrf_token %}
+      <p class="muted text-sm mb-4">Upload a .csv file with a header row (up to 2 MB). You'll check it before anything is saved, and any rows that can't be used are listed, never silently dropped.</p>
+      <label for="csv-file">CSV file</label><input type="file" name="file" id="csv-file" accept=".csv,text/csv" required class="input" style="padding:.55rem">
+      <button class="btn btn-primary mt-4" type="submit" data-loading-text="Reading file…"><i data-lucide="upload"></i>Upload and preview</button>
+    </form>
+  {% elif tab == 'manual' %}
+    <form method="post" class="form space-y-4" style="max-width:720px" novalidate>{% csrf_token %}<input type="hidden" name="action" value="manual">
+      <div class="grid md:grid-cols-2 gap-4">{% for f in prospect_form %}{% include "partials/field.html" with field=f extra_class=f.field.widget.input_type|yesno:",md:col-span-2" %}{% endfor %}</div>
+      <button class="btn btn-primary" type="submit" data-loading-text="Saving…"><i data-lucide="plus"></i>Add prospect</button>
+    </form>
+  {% else %}
+    {% if saved %}
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Company</th><th>Source</th><th>Discovered</th><th>Status</th></tr></thead><tbody>
+      {% for p in saved %}<tr><td><a href="{% url 'crm:prospect_detail' p.pk %}" class="font-semibold">{{ p.name }}</a><div class="text-xs faint">{{ p.domain }}</div></td><td>{{ p.get_source_display }}</td><td>{{ p.discovered_at|date:"M d, Y" }}</td><td><span class="badge {{ p.status|status_class }}">{{ p.get_status_display }}</span></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}{% include "partials/empty.html" with title="No saved discoveries yet" text="Prospects found through web or website research appear here so you can revisit them." %}{% endif %}
+  {% endif %}
+  </div>
+</div>
+{% if tab == 'web' %}
+<div class="card card-pad mt-5"><h2 class="font-display font-semibold mb-3">Search connections</h2>
+  <div class="grid sm:grid-cols-2 gap-3">{% for p in providers %}<div class="flex items-center justify-between rounded-xl p-3" style="background:var(--surface-2)"><div><strong class="text-sm">{{ p.label }}</strong><div class="text-xs muted">{{ p.message }}</div></div><span class="badge {% if p.state == 'connected' %}b-ok{% elif p.state == 'unverified' %}b-warn{% else %}b-neutral{% endif %}">{% if p.state == 'unconfigured' %}Not configured{% else %}{{ p.state|title }}{% endif %}</span></div>{% endfor %}</div></div>
+{% endif %}
+{% endblock %}

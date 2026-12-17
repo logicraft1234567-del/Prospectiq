@@ -1,0 +1,20 @@
+{% extends "app_base.html" %}
+{% load piq %}
+{% block title %}{{ job.title|default:"Job" }}{% endblock %}
+{% block crumb %}Research activity{% endblock %}
+{% block content %}
+<a href="{% url 'insights:activity' %}" class="text-sm muted inline-flex items-center gap-1 mb-3"><i data-lucide="arrow-left" style="width:14px;height:14px"></i>All activity</a>
+<div class="card card-pad mb-5 {% if job.active %}beam{% endif %}" data-job-poll="{% url 'insights:job_status' job.pk %}" {% if job.active %}data-was-active="1"{% endif %}>
+  <div class="flex flex-wrap items-start gap-3"><div class="min-w-0 flex-1"><h1 class="font-display text-2xl font-bold">{{ job.title|default:job.get_kind_display }}</h1>
+    <p class="text-sm muted mt-1">{{ job.get_kind_display }}{% if job.icp %} · ICP “{{ job.icp.name }}”{% endif %} · queued {{ job.created_at|date:"M d, Y H:i" }}</p></div>
+    {% if job.active %}<span class="beam-ring" aria-hidden="true"><i></i></span>{% endif %}<span id="job-status" class="badge {{ job.status|status_class }}">{% if job.active %}<span class="dot pulse"></span>{% endif %}{{ job.get_status_display }}</span></div>
+  <div class="mt-5"><div class="flex justify-between text-sm mb-1.5"><span id="job-step" class="muted">{{ job.current_step }}</span><strong id="job-pct" class="num">{{ job.progress }}%</strong></div><div class="bar" style="height:10px"><i id="job-bar" style="width:{{ job.progress }}%"></i></div></div>
+  <div class="flex flex-wrap items-center gap-3 mt-4"><span class="text-xs faint" id="job-tokens">{% if job.tokens_in or job.tokens_out %}{{ job.tokens_in|add:job.tokens_out }} tokens{% else %}No token data (provider reported none){% endif %}</span>
+    <div class="ml-auto flex gap-2"><form id="job-actions-active" method="post" action="{% url 'insights:job_action' job.pk %}" {% if not job.active %}hidden{% endif %} data-confirm="Work already saved is kept; the remaining prospects are not processed." data-confirm-title="Cancel this job?" data-confirm-label="Cancel job">{% csrf_token %}<button name="action" value="cancel" class="btn btn-danger-ghost btn-sm">Cancel job</button></form>
+    <form id="job-actions-retry" method="post" action="{% url 'insights:job_action' job.pk %}" {% if job.active or job.status == 'completed' %}hidden{% endif %}>{% csrf_token %}<button name="action" value="retry" class="btn btn-primary btn-sm"><i data-lucide="rotate-ccw"></i>Try again (finished companies are skipped)</button></form></div></div>
+  <div id="job-error" class="alert alert-danger mt-4" {% if not job.error %}hidden{% endif %} role="alert"><strong>What went wrong</strong><pre class="whitespace-pre-wrap text-sm mt-1 font-body">{{ job.error }}</pre>
+    {% if 'provider' in job.error|lower %}<a class="btn btn-ghost btn-sm mt-3" href="{% url 'accounts:integrations' %}">Open Connections</a>{% endif %}</div>
+</div>
+<section class="card card-pad"><h2 class="font-display font-semibold text-lg mb-4">What happened, step by step</h2>
+  <ol class="tl" id="timeline" aria-live="polite">{% for e in payload.executions %}<li class="tl-item {{ e.status }}"><span class="node"></span><div class="flex flex-wrap items-center gap-2"><strong class="font-display text-sm">{{ e.agent }}</strong><span class="badge {{ e.status|status_class }}">{{ e.status_label }}</span>{% if e.ai %}<span class="badge b-info"><i data-lucide="sparkles"></i>AI</span>{% else %}<span class="badge b-neutral">Basic rules</span>{% endif %}<span class="text-xs faint ml-auto">{{ e.started }} · {{ e.ms|short_ms }}</span></div>{% if e.prospect %}<div class="text-xs faint mt-0.5"><a href="{% url 'crm:prospect_detail' e.prospect_id %}">{{ e.prospect }}</a></div>{% endif %}<p class="text-sm muted mt-1">{{ e.summary }}</p>{% if e.error %}<p class="text-sm mt-1" style="color:var(--danger)">{{ e.error }}</p>{% endif %}</li>{% empty %}<li class="text-sm muted">Waiting for the first agent to start…</li>{% endfor %}</ol></section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "app_base.html" %}
+{% block title %}Settings{% endblock %}
+{% block crumb %}Settings{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="h-page">Settings</h1><p>Your profile, how the app looks, and your data.</p></div></div>
+<div class="card">
+  <div class="tabs px-3" role="tablist" aria-label="Settings sections">
+    {% for key, label in tabs %}<a role="tab" id="tab-{{ key }}" aria-selected="{% if tab == key %}true{% else %}false{% endif %}" aria-controls="panel" href="?tab={{ key }}" class="tab">{{ label }}</a>{% endfor %}
+  </div>
+  <div class="card-pad" role="tabpanel" id="panel" aria-labelledby="tab-{{ tab }}" style="max-width:640px">
+  {% if tab == 'profile' %}
+    <form method="post" class="form space-y-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="profile">
+      {% for f in profile_form %}{% include "partials/field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">Save profile</button></form>
+  {% elif tab == 'appearance' %}
+    <form method="post" class="form" data-no-loading>{% csrf_token %}<input type="hidden" name="action" value="theme">
+      <p class="muted text-sm mb-4">Choose how ProspectIQ looks. Your choice follows your account across devices.</p>
+      <div class="grid sm:grid-cols-3 gap-3 mb-5">
+      {% for v, l in request.user.profile.THEMES %}
+        <label class="card card-pad cursor-pointer card-hover" style="margin:0"><input type="radio" name="theme" value="{{ v }}" {% if request.user.profile.theme == v %}checked{% endif %} class="mr-2" style="accent-color:var(--brand)"><strong>{{ l }}</strong></label>
+      {% endfor %}</div>
+      <button class="btn btn-primary" type="submit">Save appearance</button></form>
+  {% elif tab == 'security' %}
+    <h2 class="font-display font-semibold text-lg mb-4">Change password</h2>
+    <form method="post" class="form space-y-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="password">
+      {% for f in password_form %}{% include "partials/field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">Update password</button></form>
+  {% elif tab == 'data' %}
+    <h2 class="font-display font-semibold text-lg">Export your data</h2>
+    <p class="muted text-sm mt-1 mb-5">Download everything you've saved in ProspectIQ — ICPs, prospects, contacts, notes, findings and drafts — as JSON. Prospect lists also export to CSV from My Prospects.</p>
+    <a class="btn btn-primary" href="{% url 'accounts:export_data' %}"><i data-lucide="download"></i>Download JSON export</a>
+  {% else %}
+    <div class="alert alert-danger mb-5"><strong>This is permanent.</strong> Your account, ICPs, prospects, research, evidence and drafts are deleted immediately and cannot be recovered.</div>
+    <form method="post" class="form space-y-4" data-confirm="This will permanently delete your account and every record in it." data-confirm-title="Delete your account?" data-confirm-label="Delete account" novalidate>{% csrf_token %}<input type="hidden" name="action" value="delete">
+      {% for f in delete_form %}{% include "partials/field.html" with field=f %}{% endfor %}
+      <button class="btn btn-danger" type="submit">Delete my account</button></form>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

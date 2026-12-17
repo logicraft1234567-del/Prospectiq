@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="../../static/vendor/lucide.min.js"></script><style>
+@font-face{font-family:Sora;src:url("../../static/fonts/Sora.ttf");font-weight:100 800}
+@font-face{font-family:Geist;src:url("../../static/fonts/Geist.ttf");font-weight:300 900}
+*{box-sizing:border-box;margin:0}body{width:960px;height:600px;overflow:hidden;font-family:Geist;color:#EAF0FF;background:#050C22}
+#a{position:relative;width:960px;height:600px;overflow:hidden}
+.mesh{position:absolute;inset:0}.glass{position:absolute;background:rgba(18,36,92,.55);border:1px solid rgba(125,165,255,.28);backdrop-filter:blur(10px);box-shadow:0 30px 60px -26px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.1)}
+.big{left:50%;top:50%;width:230px;height:230px;margin:-135px 0 0 -115px;border-radius:56px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(40,100,255,.55),rgba(14,60,170,.5));box-shadow:0 0 90px rgba(56,140,255,.55),0 40px 70px -24px rgba(0,0,0,.8),inset 0 2px 0 rgba(255,255,255,.25)}
+.big svg{width:110px;height:110px;stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 0 16px rgba(120,200,255,.9))}
+.chip{position:absolute;border-radius:99px;padding:9px 18px;font-size:19px;font-weight:700;display:flex;gap:8px;align-items:center;background:rgba(10,24,70,.75);border:1px solid rgba(125,165,255,.3);backdrop-filter:blur(8px)}
+.ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1.5px dashed rgba(125,165,255,.28)}
+</style></head><body><div id="a"></div><script>
+const A=[
+['icp','target','#3A6DF0','#22D3EE',[['Industries','left:70px;top:90px'],['Market','right:70px;top:120px'],['Pain points','left:90px;bottom:100px'],['Weights','right:80px;bottom:90px']]],
+['discovery','radar','#2B56C9','#22D3EE',[['Web research','left:60px;top:100px'],['CSV import','right:60px;top:90px'],['Manual','left:110px;bottom:110px'],['Website','right:90px;bottom:100px']]],
+['qualification','gauge','#3A6DF0','#22D3EE',[['Industry 25%','left:60px;top:110px'],['Evidence 10%','right:70px;top:100px'],['Unknown = 0','left:90px;bottom:100px'],['Geography 10%','right:60px;bottom:110px']]],
+['contacts','contact-round','#3A6DF0','#67E8F9',[['Public only','left:80px;top:100px'],['Source saved','right:70px;top:110px'],['Not found','left:100px;bottom:100px'],['Unverified flagged','right:50px;bottom:100px']]],
+['outreach','send','#3A6DF0','#22D3EE',[['Professional','left:70px;top:100px'],['Consultative','right:60px;top:120px'],['You approve','left:90px;bottom:100px'],['Never auto-sent','right:50px;bottom:100px']]],
+['analytics','chart-no-axes-combined','#2B56C9','#22D3EE',[['Real records','left:80px;top:100px'],['Date filters','right:70px;top:110px'],['CSV export','left:100px;bottom:100px'],['Your outcomes','right:60px;bottom:100px']]]];
+const n=new URLSearchParams(location.search).get('n');const d=A.find(a=>a[0]===n);
+document.getElementById('a').innerHTML=`<div class="mesh" style="background:radial-gradient(520px 380px at 20% 15%,${d[2]}88,transparent 65%),radial-gradient(520px 420px at 85% 95%,${d[3]}66,transparent 65%),radial-gradient(700px 500px at 50% 50%,#0C1A3C,#060D1F)"></div>
+<div class="ring" style="width:420px;height:420px;margin:-210px 0 0 -210px"></div><div class="ring" style="width:600px;height:600px;margin:-300px 0 0 -300px;opacity:.6"></div>
+<div class="glass big"><i data-lucide="${d[1]}"></i></div>${d[4].map(c=>`<div class="chip" style="${c[1]}"><span style="width:8px;height:8px;border-radius:50%;background:${d[3]}"></span>${c[0]}</div>`).join('')}`;
+lucide.createIcons();
+</script></body></html>

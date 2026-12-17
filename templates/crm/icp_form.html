@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% block title %}{% if obj %}Edit profile{% else %}Describe your ideal customer{% endif %}{% endblock %}
+{% block crumb %}Your ideal customer{% endblock %}
+{% block content %}
+<a href="{% url 'crm:icp_list' %}" class="text-sm muted inline-flex items-center gap-1 mb-3"><i data-lucide="arrow-left" style="width:14px;height:14px"></i>Back</a>
+<div class="page-head"><div><h1 class="h-page">{% if obj %}Edit “{{ obj.name }}”{% else %}Describe your ideal customer{% endif %}</h1><p>Fill in the basics and save. You can add more detail later. Anything left blank is treated as unknown, never as a match.</p></div></div>
+<form method="post" class="form" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger mb-4" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="grid xl:grid-cols-[1fr_340px] gap-6 items-start">
+    <div class="space-y-4">
+      {% for title, fields, open in groups %}{% if open %}
+      <section class="card card-pad"><h2 class="font-display font-semibold text-lg mb-4">{{ title }}</h2>
+        <div class="grid md:grid-cols-2 gap-4">{% for f in fields %}{% include "partials/field.html" with field=f extra_class=f.field.widget.input_type|yesno:",md:col-span-2" %}{% endfor %}</div>
+      </section>{% else %}
+      <details class="collapse"><summary>{{ title }}</summary><div class="collapse-body grid md:grid-cols-2 gap-4">{% for f in fields %}{% include "partials/field.html" with field=f extra_class=f.field.widget.input_type|yesno:",md:col-span-2" %}{% endfor %}</div></details>{% endif %}{% endfor %}
+    </div>
+    <aside class="space-y-4 xl:sticky xl:top-24">
+     <details class="collapse"><summary>Advanced: how the fit score is weighed</summary><div class="collapse-body">
+      <p class="text-sm muted mb-4">How much each factor counts toward the 0–100 fit score. The defaults work well. They don't need to add up to 100 (now <strong id="weight-total">100</strong>).</p>
+      <div class="space-y-4">{% for f in weight_fields %}
+        <div><div class="flex justify-between text-sm"><label for="{{ f.id_for_label }}" style="margin:0">{{ f.label }}</label><output id="out-{{ f.name }}" class="num font-bold"></output></div>
+        <input type="range" id="{{ f.id_for_label }}" name="{{ f.html_name }}" min="0" max="100" step="5" value="{{ f.value|default_if_none:0 }}" data-weight="out-{{ f.name }}"></div>{% endfor %}</div>
+     </div></details>
+     <div class="flex gap-2"><button class="btn btn-primary flex-1" type="submit" data-loading-text="Saving…">Save</button><a href="{% url 'crm:icp_list' %}" class="btn btn-ghost">Cancel</a></div>
+    </aside>
+  </div>
+</form>
+{% endblock %}

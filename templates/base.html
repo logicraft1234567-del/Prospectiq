@@ -1,0 +1,43 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme-pref="{{ theme_pref|default:'system' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}ProspectIQ{% endblock %} · ProspectIQ</title>
+  <meta name="description" content="{% block meta_desc %}ProspectIQ: AI prospecting. Find the right customers, understand their businesses, make every outreach count.{% endblock %}">
+  <meta name="theme-color" content="#071033">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <link rel="preload" href="{% static 'fonts/Sora.ttf' %}" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/wizard.css' %}">
+  <script>
+    (function(){try{var pref=localStorage.getItem('piq-theme')||document.documentElement.dataset.themePref||'system';
+    var dark=pref==='dark'||(pref==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme=dark?'dark':'light';}catch(e){}document.documentElement.classList.add('js');})();
+  </script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="app-bg" aria-hidden="true"></div>
+  <div id="nprog" aria-hidden="true"></div>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] btn btn-primary">Skip to content</a>
+  {% block body %}{% endblock %}
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+  <dialog class="dlg" id="confirm-dlg" aria-labelledby="cd-title">
+    <form method="dialog" class="p-6">
+      <h2 id="cd-title" class="font-display text-lg font-bold mb-1">Are you sure?</h2>
+      <p id="cd-body" class="muted text-sm mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button value="cancel" class="btn btn-ghost" autofocus>Keep it</button>
+        <button value="ok" id="cd-ok" class="btn btn-danger">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+  {% if messages %}<script type="application/json" id="flash">[{% for m in messages %}{"level":"{{ m.level_tag|escapejs }}","text":"{{ m|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]</script>{% endif %}
+  <script src="{% static 'vendor/lucide.min.js' %}"></script>
+  <script src="{% static 'js/wizard.js' %}" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

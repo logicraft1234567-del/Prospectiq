@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% block title %}Import results{% endblock %}
+{% block crumb %}Discover Prospects · CSV{% endblock %}
+{% block content %}
+<h1 class="h-page mb-6">Import finished</h1>
+<div class="grid sm:grid-cols-2 gap-5 mb-6">
+  <div class="stat"><div class="ico"><i data-lucide="check"></i></div><div class="num text-4xl font-bold mt-3" data-count="{{ created }}">{{ created }}</div><p class="muted text-sm">prospects imported</p></div>
+  <div class="stat"><div class="ico" style="background:var(--warn-soft);color:var(--warn)"><i data-lucide="triangle-alert"></i></div><div class="num text-4xl font-bold mt-3">{{ n_skipped }}</div><p class="muted text-sm">rows skipped (listed below)</p></div>
+</div>
+{% if skipped %}<div class="card mb-6"><div class="card-pad pb-2"><h2 class="font-display font-semibold">Skipped rows</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Line</th><th>Company</th><th>Reason</th></tr></thead><tbody>
+  {% for r in skipped %}<tr><td>{{ r.line }}</td><td>{{ r.record.name|default:"—" }}</td><td>{{ r.errors|join:" " }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+<div class="flex gap-3"><a href="{% url 'crm:prospects' %}" class="btn btn-primary">View prospects</a><a href="{% url 'crm:discover' %}?tab=csv" class="btn btn-ghost">Import another file</a></div>
+{% endblock %}

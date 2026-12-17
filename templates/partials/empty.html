@@ -1,0 +1,12 @@
+<div class="empty">
+  <svg class="art" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <circle cx="60" cy="60" r="52" fill="var(--brand-soft)"/>
+    <circle cx="60" cy="60" r="34" stroke="var(--brand)" stroke-opacity=".35" stroke-dasharray="3 5"/>
+    <rect x="38" y="44" width="44" height="32" rx="9" fill="var(--surface-solid)" stroke="var(--brand)" stroke-width="2"/>
+    <path d="M46 66l8-9 7 6 10-12" stroke="var(--brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="86" cy="38" r="6" fill="var(--sky)"/>
+  </svg>
+  <h2 class="font-display text-xl font-bold">{{ title }}</h2>
+  <p class="muted mt-2">{{ text }}</p>
+  {% if cta_url %}<a href="{{ cta_url }}" class="btn btn-primary mt-5">{{ cta_label }}</a>{% endif %}
+</div>

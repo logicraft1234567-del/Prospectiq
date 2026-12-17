@@ -1,0 +1,129 @@
+{% extends "app_base.html" %}
+{% load piq %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block crumb %}Companies · {{ p.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'crm:prospects' %}" class="text-sm muted inline-flex items-center gap-1 mb-3"><i data-lucide="arrow-left" style="width:14px;height:14px"></i>All companies</a>
+<header class="card card-pad mb-5 relative overflow-hidden {% if p.research_state == 'running' or p.research_state == 'queued' %}beam{% endif %}">{% if p.research_state == 'running' or p.research_state == 'queued' %}<span class="beam-ring" aria-hidden="true"><i></i></span>{% endif %}
+  <div class="flex flex-wrap items-start gap-5">
+    {% score_ring p.score 84 %}
+    <div class="flex-1 min-w-[240px]">
+      <div class="flex flex-wrap items-center gap-2"><h1 class="font-display text-2xl md:text-3xl font-bold">{{ p.name }}</h1><span class="badge {{ p.status|status_class }}">{{ p.get_status_display }}</span>
+        {% if p.score_label %}<span class="badge b-neutral">{{ p.score_label }}</span>{% endif %}</div>
+      {% if qual %}<p class="text-sm mt-2 muted max-w-3xl">{{ qual.explanation|truncatechars:210 }}</p>{% endif %}
+      <p class="text-sm muted mt-1">{% if p.website %}<a href="{{ p.website }}" target="_blank" rel="noopener noreferrer nofollow">{{ p.domain }}</a>{% else %}No website recorded{% endif %}{% if p.industry %} · {{ p.industry }}{% endif %}{% if p.location %} · {{ p.location }}{% endif %}</p>
+      <div class="flex flex-wrap gap-1.5 mt-3">{% for t in p.tags.all %}<form method="post" action="{% url 'crm:prospect_action' p.pk %}" class="contents">{% csrf_token %}<input type="hidden" name="action" value="untag"><input type="hidden" name="id" value="{{ t.id }}"><button class="badge b-neutral cursor-pointer" title="Remove tag {{ t.name }}">{{ t.name }} <i data-lucide="x"></i></button></form>{% endfor %}
+        <form method="post" action="{% url 'crm:prospect_action' p.pk %}" class="flex gap-1">{% csrf_token %}<input type="hidden" name="action" value="tag"><input name="tags" class="input" style="min-height:28px;width:130px;padding:.1rem .6rem;font-size:.8rem" placeholder="Add tag" aria-label="Add tags"></form></div>
+    </div>
+    <div class="flex flex-wrap gap-2 items-start">
+      <form method="post" action="{% url 'crm:prospect_action' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="research">
+        <button class="btn btn-primary" {% if not p.website or p.research_state == 'running' or p.research_state == 'queued' %}disabled{% endif %} data-loading-text="Starting…"><i data-lucide="microscope"></i>{% if p.last_researched_at %}Research again{% else %}Research this company{% endif %}</button></form>
+      <a href="{% url 'outreach:studio' %}?prospect={{ p.pk }}" class="btn btn-ghost"><i data-lucide="send"></i>Write a message</a>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-center gap-3 mt-5 pt-4" style="border-top:1px solid var(--border)">
+    <form method="post" action="{% url 'crm:prospect_action' p.pk %}" class="flex items-center gap-2 form" data-no-loading>{% csrf_token %}<input type="hidden" name="action" value="status"><label for="st" class="eyebrow" style="margin:0">Stage</label>
+      <select id="st" name="status" style="min-height:36px;width:auto" onchange="this.form.requestSubmit()">{% for v, l in statuses %}<option value="{{ v }}" {% if v == p.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+    <form method="post" action="{% url 'crm:prospect_action' p.pk %}" class="flex items-center gap-2 form" data-no-loading>{% csrf_token %}<input type="hidden" name="action" value="priority"><label for="pr" class="eyebrow" style="margin:0">Priority</label>
+      <select id="pr" name="priority" style="min-height:36px;width:auto" onchange="this.form.requestSubmit()"><option value="low" {% if p.priority == 'low' %}selected{% endif %}>Low</option><option value="medium" {% if p.priority == 'medium' %}selected{% endif %}>Medium</option><option value="high" {% if p.priority == 'high' %}selected{% endif %}>High</option></select></form>
+    <span class="text-xs faint ml-auto">{% if p.last_researched_at %}Researched {{ p.last_researched_at|date:"M d, Y" }}{% else %}Not researched yet{% endif %} · added {{ p.discovered_at|date:"M d, Y" }} ({{ p.get_source_display }})</span>
+  </div>
+</header>
+{% if p.research_state == 'queued' or p.research_state == 'running' %}<div class="alert alert-info mb-5 flex items-center gap-3"><span class="dot pulse" style="color:var(--brand)"></span><span>Research is running. <a href="{% url 'insights:activity' %}">Watch it happen</a>.</span></div>{% elif p.research_state == 'failed' %}<div class="alert alert-danger mb-5">The last research run failed. See <a href="{% url 'insights:activity' %}">Research activity</a> for the reason, then try again.</div>{% endif %}
+
+<div class="card">
+  <div class="tabs px-3" role="tablist" aria-label="Prospect sections">
+    {% for key, label in tabs %}<a role="tab" id="tab-{{ key }}" aria-selected="{% if tab == key %}true{% else %}false{% endif %}" aria-controls="panel" href="?tab={{ key }}" class="tab">{{ label }}{% if key == 'evidence' and counts.total %}<span class="count">{{ counts.total }}</span>{% elif key == 'signals' and signals %}<span class="count">{{ signals|length }}</span>{% elif key == 'contacts' and contacts %}<span class="count">{{ contacts|length }}</span>{% elif key == 'outreach' and drafts %}<span class="count">{{ drafts|length }}</span>{% endif %}</a>{% endfor %}
+  </div>
+  <div class="card-pad" role="tabpanel" id="panel" aria-labelledby="tab-{{ tab }}">
+
+  {% if tab == 'overview' %}
+    <div class="grid lg:grid-cols-[1.4fr_1fr] gap-6">
+      <div class="space-y-6">
+        {% if report %}
+        <section><div class="flex items-center gap-2 mb-2"><h2 class="font-display font-semibold text-lg">In short</h2>{% if report.used_ai %}<span class="badge b-info"><i data-lucide="sparkles"></i>Written by AI from confirmed facts</span>{% else %}<span class="badge b-neutral">Plain summary</span>{% endif %}</div>
+          <p>{{ report.summary }}</p></section>
+        <section><h2 class="font-display font-semibold text-lg mb-2">How to approach them</h2><p>{{ report.recommended_approach }}</p></section>
+        {% if report.objections %}<section><h2 class="font-display font-semibold text-lg mb-2">What they might push back on</h2><ul class="space-y-2">{% for o in report.objections %}<li class="rounded-xl p-3" style="background:var(--surface-2)"><strong class="text-sm">{{ o.objection }}</strong><p class="text-sm muted mt-0.5">{{ o.response }}</p></li>{% endfor %}</ul></section>{% endif %}
+        {% else %}
+        <div class="alert alert-info"><strong>No report yet.</strong> {% if p.website %}Choose “Research this company”. ProspectIQ reads their public pages, scores the fit and checks every finding against the page.{% else %}Add a website below, then research this company.{% endif %}</div>
+        {% endif %}
+        <section><h2 class="font-display font-semibold text-lg mb-2">About the company</h2><p class="muted">{{ p.description|default:"No description recorded." }}</p></section>
+      </div>
+      <div class="space-y-5">
+        <section class="rounded-2xl p-4" style="background:var(--surface-2)"><h2 class="font-display font-semibold mb-3">Why this score</h2>
+          {% if qual %}<p class="text-sm muted mb-3">{{ qual.explanation }}</p>
+            <ul class="space-y-3">{% for d in breakdown %}<li><div class="flex justify-between text-sm"><span>{{ d.label }} <span class="faint text-xs">· {{ d.weight }}%</span>{% if d.basis == 'unknown' %} <span class="badge b-hypothesis">Not known</span>{% elif d.basis == 'page' %} <span class="badge b-info">From their site</span>{% endif %}</span><strong class="num">{{ d.points }}</strong></div><div class="bar mt-1"><i data-bar="{% widthratio d.score 1 100 %}" style="width:0"></i></div><p class="text-xs muted mt-1">{{ d.reason }}</p></li>{% endfor %}</ul>
+            <p class="text-xs faint mt-3">Scored {{ qual.created_at|date:"M d, Y" }}. When something is unknown it scores zero. It is never assumed.</p>
+          {% else %}<p class="text-sm muted">Not scored yet.</p>{% endif %}</section>
+        {% if qual and qual.mismatches %}<section><h3 class="eyebrow mb-2">Where they don't match</h3><ul class="text-sm space-y-1.5">{% for m in qual.mismatches %}<li class="flex gap-2"><i data-lucide="circle-x" style="width:16px;color:var(--danger);flex:none;margin-top:2px"></i>{{ m }}</li>{% endfor %}</ul></section>{% endif %}
+        {% if report %}<section><h3 class="eyebrow mb-2">How solid is the research?</h3><div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-xl p-2" style="background:var(--ok-soft)"><div class="num text-xl font-bold">{{ counts.verified }}</div><div class="text-[11px] muted">confirmed</div></div><div class="rounded-xl p-2" style="background:var(--warn-soft)"><div class="num text-xl font-bold">{{ counts.unsupported }}</div><div class="text-[11px] muted">not confirmed</div></div><div class="rounded-xl p-2" style="background:var(--brand-soft)"><div class="num text-xl font-bold">{{ sources|length }}</div><div class="text-[11px] muted">pages read</div></div></div></section>{% endif %}
+        <details class="rounded-2xl p-4" style="background:var(--surface-2)"><summary class="font-semibold cursor-pointer">Edit company details</summary>
+          <form method="post" action="{% url 'crm:prospect_action' p.pk %}" class="form space-y-3 mt-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="edit">
+            {% for f in edit_form %}{% include "partials/field.html" with field=f %}{% endfor %}<button class="btn btn-primary btn-sm" type="submit">Save changes</button></form></details>
+        <form method="post" action="{% url 'crm:prospect_action' p.pk %}" data-confirm="“{{ p.name }}” and all of its research, evidence, contacts and drafts will be deleted." data-confirm-title="Remove {{ p.name }}?" data-confirm-label="Remove prospect">{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="btn btn-danger-ghost btn-sm"><i data-lucide="trash-2"></i>Remove prospect</button></form>
+      </div>
+    </div>
+
+  {% elif tab == 'evidence' %}
+    <div class="flex flex-wrap items-center gap-2 mb-4"><div class="mr-auto"><h2 class="font-display font-semibold text-lg">Proof behind every finding</h2><p class="text-sm muted">Each finding shows where it came from and whether it was checked against the page.</p></div><span class="badge b-fact">Confirmed</span><span class="badge b-inference">Likely</span><span class="badge b-hypothesis">Guess</span></div>
+    {% if findings %}<div class="space-y-3">{% for f in findings %}
+      <article class="rounded-2xl p-4" style="background:var(--surface-2);border:1px solid var(--border)">
+        <div class="flex flex-wrap items-center gap-2 mb-2"><span class="eyebrow">{{ f.get_category_display }}</span>{{ f.classification|classification_badge }}{{ f.verification|verification_badge }}{{ f.confidence|confidence_badge }}</div>
+        <p class="font-medium">{{ f.statement }}</p>
+        {% if f.quote %}<blockquote class="quote mt-2">“{{ f.quote|truncatechars:320 }}”</blockquote>{% endif %}
+        <dl class="grid sm:grid-cols-3 gap-3 mt-3 text-xs">
+          <div><dt class="eyebrow">Where it came from</dt><dd class="break-all">{% if f.source %}<a href="{{ f.source.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ f.source.url|truncatechars:60 }}</a>{% else %}<span class="faint">No source URL</span>{% endif %}</dd></div>
+          <div><dt class="eyebrow">When it happened</dt><dd>{{ f.event_date|pubdate }}</dd></div>
+          <div><dt class="eyebrow">Researched on</dt><dd>{{ f.created_at|date:"M d, Y" }}</dd></div></dl>
+        {% if f.verification_note %}<p class="text-xs muted mt-2"><i data-lucide="shield-check" class="inline" style="width:12px;height:12px"></i> {{ f.verification_note }}</p>{% endif %}
+      </article>{% endfor %}</div>
+    {% else %}{% include "partials/empty.html" with title="No findings yet" text="Research this company to read its public pages. Each finding will appear here with its source and whether it was checked." %}{% endif %}
+    {% if sources %}<h3 class="font-display font-semibold mt-8 mb-3">Pages read ({{ sources|length }})</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>URL</th><th>Type</th><th>Published</th><th>Researched</th></tr></thead><tbody>{% for s in sources %}<tr><td class="break-all"><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ s.url|truncatechars:70 }}</a><div class="text-xs faint">{{ s.title|truncatechars:70 }}</div></td><td>{{ s.get_kind_display|default:s.kind }}{% if s.provider %} · {{ s.provider }}{% endif %}</td><td>{{ s.published_at|pubdate }}</td><td>{{ s.fetched_at|date:"M d, Y" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+
+  {% elif tab == 'signals' %}
+    <h2 class="font-display font-semibold text-lg mb-1">Buying signals</h2><p class="text-sm muted mb-4">Public hints that they might need what you sell, such as hiring or expanding. A signal is a hint, not proof of a problem.</p>
+    {% if signals %}<div class="space-y-3">{% for s in signals %}<article class="rounded-2xl p-4" style="background:var(--surface-2);border:1px solid var(--border)">
+      <div class="flex flex-wrap items-center gap-2 mb-2"><span class="badge b-info">{{ s.get_signal_type_display }}</span>{{ s.classification|classification_badge }}{{ s.verification|verification_badge }}</div>
+      <p>{{ s.description }}</p>{% if s.why_relevant %}<p class="text-sm muted mt-1"><strong>Why it may matter:</strong> {{ s.why_relevant }}</p>{% endif %}
+      {% if s.quote %}<blockquote class="quote mt-2">“{{ s.quote|truncatechars:300 }}”</blockquote>{% endif %}
+      <p class="text-xs mt-2 break-all">{% if s.source %}<a href="{{ s.source.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ s.source.url|truncatechars:70 }}</a>{% endif %} · {{ s.event_date|pubdate }}</p></article>{% endfor %}</div>
+    {% else %}{% include "partials/empty.html" with title="No buying signals found" text="None were found on the pages that were read. Nothing is assumed in their place." %}{% endif %}
+
+  {% elif tab == 'contacts' %}
+    <div class="grid lg:grid-cols-[1.4fr_1fr] gap-6">
+      <div><h2 class="font-display font-semibold text-lg mb-1">Public contact details</h2><p class="text-sm muted mb-4">Only details printed on their public pages, or added by you. Nothing is guessed.</p>
+        {% for c in contacts %}<article class="rounded-2xl p-4 mb-3" style="background:var(--surface-2);border:1px solid var(--border)"><div class="flex items-start justify-between gap-2"><div>
+          <strong>{{ c.name|default:"Company contact" }}</strong>{% if c.role %} <span class="muted">· {{ c.role }}</span>{% endif %}{% if c.department %} <span class="badge b-neutral">{{ c.department }}</span>{% endif %}</div>
+          <div class="flex items-center gap-1"><span class="badge {% if c.verification == 'listed' %}b-ok{% else %}b-warn{% endif %}">{{ c.get_verification_display }}</span>
+          <form method="post" action="{% url 'crm:prospect_action' p.pk %}" data-confirm="This contact entry will be removed." data-confirm-label="Remove">{% csrf_token %}<input type="hidden" name="action" value="contact_delete"><input type="hidden" name="id" value="{{ c.id }}"><button class="btn btn-ghost btn-sm" style="min-height:28px" aria-label="Remove contact"><i data-lucide="trash-2"></i></button></form></div></div>
+          <dl class="grid sm:grid-cols-3 gap-2 text-sm mt-2"><div><dt class="eyebrow">Email</dt><dd class="break-all">{{ c.email|or_not_found }}</dd></div><div><dt class="eyebrow">Phone</dt><dd>{{ c.phone|or_not_found }}</dd></div><div><dt class="eyebrow">LinkedIn</dt><dd class="break-all">{% if c.linkedin_url %}<a href="{{ c.linkedin_url }}" target="_blank" rel="noopener noreferrer nofollow">Profile</a>{% else %}<span class="faint">Not found</span>{% endif %}</dd></div></dl>
+          <p class="text-xs muted mt-2">{{ c.notes }}{% if c.source_url %} Source: <a class="break-all" href="{{ c.source_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ c.source_url|truncatechars:60 }}</a>{% endif %}</p></article>
+        {% empty %}<div class="rounded-2xl p-6 text-center" style="background:var(--surface-2)"><p class="font-semibold">Not found</p><p class="text-sm muted mt-1">No public contact details were found. Add one you know, or run research.</p></div>{% endfor %}</div>
+      <form method="post" action="{% url 'crm:prospect_action' p.pk %}" class="form space-y-3 rounded-2xl p-4 h-fit" style="background:var(--surface-2)" novalidate>{% csrf_token %}<input type="hidden" name="action" value="contact"><h3 class="font-display font-semibold">Add a contact</h3>
+        {% for f in contact_form %}{% include "partials/field.html" with field=f %}{% endfor %}<button class="btn btn-primary btn-sm" type="submit">Save contact</button><p class="help">Saved as “Unverified” — you entered it.</p></form>
+    </div>
+
+  {% elif tab == 'outreach' %}
+    <div class="flex items-center justify-between mb-4"><h2 class="font-display font-semibold text-lg">Messages</h2><a class="btn btn-primary btn-sm" href="{% url 'outreach:studio' %}?prospect={{ p.pk }}"><i data-lucide="pen-line"></i>Write a message</a></div>
+    {% for d in drafts %}<a href="{% url 'outreach:studio' %}?draft={{ d.pk }}" class="block rounded-2xl p-4 mb-3" style="background:var(--surface-2);border:1px solid var(--border);text-decoration:none;color:inherit"><div class="flex flex-wrap items-center gap-2"><span class="badge {{ d.status|status_class }}">{{ d.get_status_display }}</span><span class="badge b-neutral">{{ d.get_channel_display }} · {{ d.get_tone_display }}</span><span class="text-xs faint ml-auto">{{ d.updated_at|date:"M d, H:i" }}</span></div><p class="text-sm mt-2 line-clamp-2">{{ d.body }}</p></a>
+    {% empty %}{% include "partials/empty.html" with title="No messages yet" text="Write a message from confirmed findings. You review and approve it. ProspectIQ never sends anything." %}{% endfor %}
+
+  {% else %}
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div><h2 class="font-display font-semibold text-lg mb-3">Your notes</h2>
+        <form method="post" action="{% url 'crm:prospect_action' p.pk %}" class="form mb-4">{% csrf_token %}<input type="hidden" name="action" value="note"><textarea name="body" rows="3" placeholder="Add a note for yourself" required aria-label="New note"></textarea><button class="btn btn-primary btn-sm mt-2" type="submit">Add note</button></form>
+        {% for n in notes %}<div class="rounded-xl p-3 mb-2" style="background:var(--surface-2)"><p class="text-sm whitespace-pre-line">{{ n.body }}</p><div class="flex justify-between mt-1"><span class="text-xs faint">{{ n.created_at|date:"M d, Y H:i" }}</span>
+          <form method="post" action="{% url 'crm:prospect_action' p.pk %}" data-confirm="This note will be deleted." data-confirm-label="Delete note">{% csrf_token %}<input type="hidden" name="action" value="note_delete"><input type="hidden" name="id" value="{{ n.id }}"><button class="text-xs" style="color:var(--danger);background:none;border:0;cursor:pointer">Delete</button></form></div></div>{% empty %}<p class="text-sm muted">No notes yet.</p>{% endfor %}
+        <h3 class="font-display font-semibold mt-6 mb-2">Follow-up reminders</h3>
+        <form method="post" action="{% url 'crm:prospect_action' p.pk %}" class="form flex flex-wrap gap-2 mb-3">{% csrf_token %}<input type="hidden" name="action" value="followup"><input type="date" name="due" required aria-label="Reminder date" style="width:170px"><input type="text" name="note" placeholder="What to do" aria-label="Reminder note" style="flex:1;min-width:140px"><button class="btn btn-ghost btn-sm">Set reminder</button></form>
+        {% for f in followups %}<div class="flex items-center gap-3 rounded-xl p-2.5 mb-1.5" style="background:var(--surface-2)"><span class="text-sm flex-1 {% if f.done %}line-through faint{% endif %}">{{ f.due_date|date:"M d" }} — {{ f.note|default:"Follow up" }}</span>{% if not f.done %}<form method="post" action="{% url 'crm:prospect_action' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="followup_done"><input type="hidden" name="id" value="{{ f.id }}"><button class="btn btn-ghost btn-sm">Done</button></form>{% endif %}</div>{% endfor %}</div>
+      <div><h2 class="font-display font-semibold text-lg mb-3">Research history</h2>
+        {% if executions %}<ol class="tl">{% for e in executions %}<li class="tl-item {{ e.status }}"><span class="node"></span><div class="flex flex-wrap items-center gap-2"><strong class="text-sm">{{ e.agent|title }}</strong><span class="badge {{ e.status|status_class }}">{{ e.get_status_display }}</span><span class="text-xs faint ml-auto">{{ e.started_at|date:"M d, H:i" }}</span></div><p class="text-sm muted mt-0.5">{{ e.summary|default:e.error }}</p></li>{% endfor %}</ol>{% else %}<p class="text-sm muted">No agent has worked on this prospect yet.</p>{% endif %}
+        <h3 class="font-display font-semibold mt-6 mb-2">Activity</h3>
+        <ul class="text-sm space-y-1.5">{% for a in activity %}<li class="flex justify-between gap-3"><span>{{ a.detail }}</span><span class="text-xs faint whitespace-nowrap">{{ a.created_at|timesince }} ago</span></li>{% empty %}<li class="muted">Nothing recorded yet.</li>{% endfor %}</ul></div>
+    </div>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

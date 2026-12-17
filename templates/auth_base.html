@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body %}
+<div class="min-h-screen grid lg:grid-cols-2">
+  <section class="hidden lg:flex relative overflow-hidden flex-col justify-between p-12 text-white" style="background:radial-gradient(900px 600px at 20% 0%,#1457F5 0%,transparent 60%),radial-gradient(700px 500px at 100% 100%,#0EA5E9 0%,transparent 55%),#071033">
+    <a href="{% url 'landing:home' %}" class="flex items-center gap-3" style="text-decoration:none;color:#fff"><img src="{% static 'img/emblem-glow.jpg' %}" width="44" height="44" style="border-radius:12px;object-fit:cover" alt=""><span class="font-display font-extrabold text-lg" style="color:#fff">PROSPECT<span style="color:#58B8FF">IQ</span></span></a>
+    <div>
+      <video class="rounded-2xl w-full mb-8" style="box-shadow:0 30px 70px -20px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.14)" autoplay muted loop playsinline poster="{% static 'img/frames/frame-agents.jpg' %}"><source src="{% static 'video/agents.mp4' %}" type="video/mp4"></video>
+      <h2 class="font-display text-3xl font-bold leading-tight" style="color:#fff">Every claim shows its source.</h2>
+      <p class="mt-3 max-w-md" style="color:#BFD0F5">Eight coordinated agents research public information, and a verification agent checks each finding against the page it came from.</p>
+    </div>
+    <p class="text-sm" style="color:#8DA3D6">Find the right customers. Understand their businesses. Make every outreach count.</p>
+  </section>
+  <section class="flex items-center justify-center p-6 md:p-12">
+    <div class="w-full max-w-md" style="animation:page-in .6s var(--ease) both">
+      <a href="{% url 'landing:home' %}" class="lg:hidden flex items-center gap-2 mb-8" style="text-decoration:none"><img src="{% static 'img/logo-mark-96.png' %}" width="36" height="36" alt=""><span class="font-display font-extrabold" style="color:var(--text)">PROSPECT<span style="color:var(--brand)">IQ</span></span></a>
+      <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+    </div>
+  </section>
+</div>
+{% endblock %}

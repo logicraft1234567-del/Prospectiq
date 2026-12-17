@@ -1,0 +1,23 @@
+{% extends "app_base.html" %}
+{% load piq %}
+{% block title %}Research activity{% endblock %}
+{% block crumb %}Research activity{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="h-page">Research activity</h1><p>Every search and research job, and what happened in each step. Nothing here is simulated.</p></div>
+  <form method="get" class="form flex items-center gap-2"><label for="fs" class="eyebrow" style="margin:0">Status</label><select id="fs" name="status" onchange="this.form.submit()" style="width:auto;min-height:38px"><option value="">All</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form></div>
+<div class="grid sm:grid-cols-3 gap-4 mb-6">
+  <div class="stat"><p class="eyebrow">Jobs</p><div class="num text-3xl font-bold mt-1">{{ page.paginator.count }}</div></div>
+  <div class="stat"><p class="eyebrow">AI usage</p><div class="num text-3xl font-bold mt-1">{% if tokens.i or tokens.o %}{{ tokens.i|default:0|add:tokens.o|default:0 }}{% else %}—{% endif %}</div><p class="text-xs faint">{% if not tokens.i and not tokens.o %}Nothing reported yet{% else %}tokens{% endif %}</p></div>
+  <div class="stat"><p class="eyebrow">Live</p><div class="mt-2">{% if any_active %}<span class="badge b-info"><span class="dot pulse"></span>Working now</span>{% else %}<span class="badge b-neutral">Idle</span>{% endif %}</div></div></div>
+{% if page %}<div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Job</th><th>Status</th><th>Progress</th><th>Started</th><th>Duration</th><th></th></tr></thead><tbody>
+{% for j in page %}<tr><td><a href="{% url 'insights:job_detail' j.pk %}" class="font-semibold" style="text-decoration:none">{{ j.title|default:j.get_kind_display }}</a><div class="text-xs faint">{{ j.get_kind_display }}{% if j.icp %} · {{ j.icp.name }}{% endif %}</div></td>
+ <td><span class="badge {{ j.status|status_class }}">{% if j.active %}<span class="dot pulse"></span>{% endif %}{{ j.get_status_display }}</span></td>
+ <td style="min-width:140px"><div class="bar"><i style="width:{{ j.progress }}%"></i></div><div class="text-xs faint mt-1 truncate" style="max-width:240px">{{ j.current_step }}</div></td>
+ <td class="text-sm">{{ j.created_at|date:"M d, H:i" }}</td><td class="text-sm">{{ j.duration_seconds|duration }}</td>
+ <td class="text-right">{% if j.status == 'failed' or j.status == 'review' or j.status == 'cancelled' %}<form method="post" action="{% url 'insights:job_action' j.pk %}">{% csrf_token %}<button name="action" value="retry" class="btn btn-ghost btn-sm"><i data-lucide="rotate-ccw"></i>Retry</button></form>{% else %}<a class="btn btn-ghost btn-sm" href="{% url 'insights:job_detail' j.pk %}">Open</a>{% endif %}</td></tr>
+{% endfor %}</tbody></table></div></div>
+{% if page.has_other_pages %}<div class="flex justify-between mt-4"><span class="text-sm muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span><div class="flex gap-2">{% if page.has_previous %}<a class="btn btn-ghost btn-sm" href="?status={{ status }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}{% if page.has_next %}<a class="btn btn-ghost btn-sm" href="?status={{ status }}&page={{ page.next_page_number }}">Next</a>{% endif %}</div></div>{% endif %}
+{% else %}<div class="card">{% include "partials/empty.html" with title="Nothing has run yet" text="Jobs show up here as soon as you search for or research a company." cta_url="/discover/" cta_label="Find companies" %}</div>{% endif %}
+{% if solo %}<h2 class="font-display font-semibold mt-8 mb-3">Messages written</h2><div class="card card-pad"><ul class="space-y-2">{% for e in solo %}<li class="text-sm flex gap-3"><span class="badge {{ e.status|status_class }}">{{ e.get_status_display }}</span><span class="flex-1">{{ e.prospect.name }} — {{ e.summary }}</span><span class="text-xs faint">{{ e.started_at|timesince }} ago</span></li>{% endfor %}</ul></div>{% endif %}
+{% if any_active %}<script>setTimeout(function(){location.reload()},5000)</script>{% endif %}
+{% endblock %}

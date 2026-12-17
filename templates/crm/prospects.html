@@ -1,0 +1,65 @@
+{% extends "app_base.html" %}
+{% load piq %}
+{% block title %}Companies{% endblock %}
+{% block crumb %}Companies{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1 class="h-page">Companies</h1><p>{{ total }} compan{{ total|pluralize:"y,ies" }}{% if filters.q or filters.status or filters.priority or filters.tag %} match your filters{% else %} saved. Open one to see the proof behind its score{% endif %}.</p></div>
+  <div class="flex flex-wrap gap-2">
+    <div class="inline-flex rounded-xl p-1" style="background:var(--surface-2)" role="group" aria-label="View">
+      <a class="btn btn-sm {% if view == 'table' %}btn-primary{% else %}btn-ghost{% endif %}" style="border:0" href="?{% for k, v in filters.items %}{% if v and k != 'view' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}view=table" {% if view == 'table' %}aria-current="true"{% endif %}><i data-lucide="table-2"></i>Table</a>
+      <a class="btn btn-sm {% if view == 'kanban' %}btn-primary{% else %}btn-ghost{% endif %}" style="border:0" href="?{% for k, v in filters.items %}{% if v and k != 'view' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}view=kanban" {% if view == 'kanban' %}aria-current="true"{% endif %}><i data-lucide="columns-3"></i>Board</a>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'crm:prospect_export' %}?{{ request.GET.urlencode }}"><i data-lucide="download"></i>Export CSV</a>
+    <a class="btn btn-primary btn-sm" href="{% url 'crm:discover' %}"><i data-lucide="plus"></i>Add companies</a>
+  </div>
+</div>
+<form method="get" class="card card-pad form grid sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] gap-3 items-end mb-5" role="search">
+  <input type="hidden" name="view" value="{{ view }}">
+  <div><label for="q">Search</label><input type="search" id="q" name="q" value="{{ filters.q }}" placeholder="Name, domain, industry, location"></div>
+  <div><label for="fs">Status</label><select id="fs" name="status"><option value="">All</option>{% for v, l in statuses %}<option value="{{ v }}" {% if filters.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div><label for="fp">Priority</label><select id="fp" name="priority"><option value="">All</option>{% for v, l in priorities %}<option value="{{ v }}" {% if filters.priority == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div><label for="ft">Tag</label><select id="ft" name="tag"><option value="">All</option>{% for t in tags %}<option {% if filters.tag == t.name %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></div>
+  <div><label for="so">Sort</label><select id="so" name="sort">{% for v, l in sorts %}<option value="{{ v }}" {% if filters.sort == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="flex gap-2"><button class="btn btn-primary" type="submit">Apply</button><a class="btn btn-ghost" href="?view={{ view }}">Reset</a></div>
+</form>
+
+{% if not total %}
+  <div class="card">{% if filters.q or filters.status or filters.priority or filters.tag %}{% include "partials/empty.html" with title="No companies match" text="Try removing a filter." %}{% else %}{% include "partials/empty.html" with title="No companies yet" text="Search the web, upload a list or add one by hand. Everything you save shows up here." cta_url="/discover/" cta_label="Find companies" %}{% endif %}</div>
+{% elif view == 'kanban' %}
+  <p class="text-sm muted mb-3">Drag a card to move it to another stage, or use the menu on the card.</p>
+  <div class="kanban">{% for key, label, items in columns %}
+    <section class="kcol" data-status="{{ key }}" aria-label="{{ label }}"><header class="flex items-center justify-between px-1.5 pb-2"><strong class="text-sm font-display">{{ label }}</strong><span class="badge b-neutral kcount">{{ items|length }}</span></header>
+      <div class="kbody" style="min-height:60px">{% for p in items %}
+        <div class="kcard" draggable="true" data-id="{{ p.id }}">
+          <a href="{% url 'crm:prospect_detail' p.pk %}" style="text-decoration:none;color:inherit;display:block"><div class="flex items-start justify-between gap-2"><strong class="text-sm">{{ p.name }}</strong>{% if p.score is not None %}<span class="badge {% if p.score >= 70 %}b-ok{% elif p.score >= 50 %}b-info{% else %}b-warn{% endif %}">{{ p.score }}</span>{% endif %}</div>
+          <div class="text-xs faint mt-0.5">{{ p.industry|default:p.domain }}</div></a>
+          <select data-move class="input mt-2" style="min-height:34px;font-size:.8rem" aria-label="Move {{ p.name }} to status">{% for v, l in statuses %}<option value="{{ v }}" {% if v == p.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        </div>{% endfor %}</div></section>{% endfor %}
+  </div>
+{% else %}
+<form method="post" action="{% url 'crm:bulk' %}" class="form">{% csrf_token %}
+  <div class="card mb-3" id="bulk-bar" hidden><div class="card-pad py-3 flex flex-wrap items-center gap-2"><strong id="bulk-count" class="text-sm mr-2"></strong>
+    <input type="text" name="tags" class="input" style="width:170px;min-height:36px" placeholder="tag1, tag2" aria-label="Tags to add">
+    <button class="btn btn-ghost btn-sm" name="action" value="tag"><i data-lucide="tag"></i>Add tags</button>
+    <select name="status" class="input" style="width:170px;min-height:36px" aria-label="Status to set"><option value="">Set status…</option>{% for v, l in statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+    <button class="btn btn-ghost btn-sm" name="action" value="status">Apply</button>
+    <button class="btn btn-ghost btn-sm" name="action" value="research"><i data-lucide="microscope"></i>Research them</button>
+    <button class="btn btn-ghost btn-sm" name="action" value="export" data-no-loading>Export selected</button>
+    <button class="btn btn-danger-ghost btn-sm ml-auto" name="action" value="delete" data-confirm="The selected prospects will be removed together with their research, evidence and drafts." data-confirm-title="Remove selected prospects?" data-confirm-label="Remove prospects"><i data-lucide="trash-2"></i>Remove</button></div></div>
+  <div class="card"><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th style="width:44px"><input type="checkbox" data-select-all aria-label="Select all on this page"></th><th>Company</th><th>Fit score</th><th>Status</th><th>Priority</th><th>Location</th><th>Source</th><th>Tags</th></tr></thead>
+    <tbody>{% for p in page %}<tr>
+      <td><input type="checkbox" name="ids" value="{{ p.id }}" aria-label="Select {{ p.name }}"></td>
+      <td><a href="{% url 'crm:prospect_detail' p.pk %}" class="font-semibold" style="text-decoration:none">{{ p.name }}</a><div class="text-xs faint">{{ p.domain|default:"No website" }}{% if p.industry %} · {{ p.industry }}{% endif %}</div></td>
+      <td>{% if p.score is not None %}<span class="num font-bold">{{ p.score }}</span><span class="text-xs faint">/100</span>{% else %}<span class="faint text-xs">Not scored yet</span>{% endif %}</td>
+      <td><span class="badge {{ p.status|status_class }}">{% if p.research_state == 'running' or p.research_state == 'queued' %}<span class="dot pulse"></span>{% endif %}{{ p.get_status_display }}</span></td>
+      <td>{{ p.get_priority_display }}</td><td>{{ p.location|default:"—" }}</td><td class="text-xs">{{ p.get_source_display }}</td>
+      <td>{% for t in p.tags.all %}<span class="badge b-neutral mr-1">{{ t.name }}</span>{% endfor %}</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</form>
+{% if page.has_other_pages %}<nav class="flex items-center justify-between mt-4" aria-label="Pagination"><span class="text-sm muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span><div class="flex gap-2">
+  {% if page.has_previous %}<a class="btn btn-ghost btn-sm" href="?{{ qs_no_page }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}{% if page.has_next %}<a class="btn btn-ghost btn-sm" href="?{{ qs_no_page }}&page={{ page.next_page_number }}">Next</a>{% endif %}</div></nav>{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% load static %}{% if view == 'kanban' %}<script src="{% static 'vendor/gsap.min.js' %}"></script><script src="{% static 'vendor/Flip.min.js' %}"></script><script>window.gsap&&window.Flip&&gsap.registerPlugin(Flip)</script>{% endif %}{% endblock %}

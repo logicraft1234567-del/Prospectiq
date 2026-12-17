@@ -1,0 +1,10 @@
+{
+  "name": "prospectiq-frontend",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i src/input.css -o ../static/css/app.css --minify",
+    "watch:css": "tailwindcss -c tailwind.config.js -i src/input.css -o ../static/css/app.css --watch"
+  },
+  "devDependencies": { "tailwindcss": "^3.4.17" },
+  "dependencies": { "chart.js": "^4.4.7", "gsap": "^3.12.5", "lucide": "^0.469.0" }
+}
