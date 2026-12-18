@@ -12,7 +12,7 @@
   <div class="card-pad" role="tabpanel" id="panel" aria-labelledby="tab-{{ tab }}">
   {% if tab == 'web' %}
     {% if not has_search %}
-      <div class="alert alert-warn mb-5"><strong>Searching the web needs a search key.</strong> Add a Tavily key in <a href="{% url 'accounts:integrations' %}">Connections</a>. Until then, upload a list or add companies by hand. Those need no key.</div>
+      <div class="alert alert-warn mb-5"><strong>Web search isn’t available right now.</strong> You can still upload a list or add companies by hand.</div>
     {% endif %}
     <form method="post" class="form space-y-5" novalidate>{% csrf_token %}<input type="hidden" name="action" value="web">
       <div class="grid md:grid-cols-2 gap-4">
@@ -41,7 +41,7 @@
   {% elif tab == 'manual' %}
     <form method="post" class="form space-y-4" style="max-width:720px" novalidate>{% csrf_token %}<input type="hidden" name="action" value="manual">
       <div class="grid md:grid-cols-2 gap-4">{% for f in prospect_form %}{% include "partials/field.html" with field=f extra_class=f.field.widget.input_type|yesno:",md:col-span-2" %}{% endfor %}</div>
-      <button class="btn btn-primary" type="submit" data-loading-text="Saving…"><i data-lucide="plus"></i>Add prospect</button>
+      <button class="btn btn-primary" type="submit" data-loading-text="Saving…"><i data-lucide="plus"></i>Add company</button>
     </form>
   {% else %}
     {% if saved %}
@@ -53,7 +53,5 @@
   </div>
 </div>
 {% if tab == 'web' %}
-<div class="card card-pad mt-5"><h2 class="font-display font-semibold mb-3">Search connections</h2>
-  <div class="grid sm:grid-cols-2 gap-3">{% for p in providers %}<div class="flex items-center justify-between rounded-xl p-3" style="background:var(--surface-2)"><div><strong class="text-sm">{{ p.label }}</strong><div class="text-xs muted">{{ p.message }}</div></div><span class="badge {% if p.state == 'connected' %}b-ok{% elif p.state == 'unverified' %}b-warn{% else %}b-neutral{% endif %}">{% if p.state == 'unconfigured' %}Not configured{% else %}{{ p.state|title }}{% endif %}</span></div>{% endfor %}</div></div>
 {% endif %}
 {% endblock %}

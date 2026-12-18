@@ -8,16 +8,14 @@
 <meta property="og:description" content="Find the right customers. Understand their businesses. Make every outreach count.">
 <meta property="og:image" content="{% static 'img/og-image.jpg' %}">
 <link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="{% static 'css/landing.css' %}">
-<link rel="preload" as="image" href="{% static 'img/frames/first-hero.jpg' %}">
+<link rel="preload" as="image" href="{% static 'film/001.webp' %}">
 {% endblock %}
 {% block body_class %}landing{% endblock %}
 {% block body %}
-<div id="intro" aria-hidden="true"><div class="intro-core"><img src="{% static 'img/emblem-glow.jpg' %}" alt="" width="220" height="220"><div class="intro-word">PROSPECT<b>IQ</b></div><div class="intro-line"><i></i></div></div></div>
-
 <header class="lp-nav" id="nav">
-  <a href="#top" class="lp-brand" aria-label="ProspectIQ home"><img src="{% static 'img/emblem-glow.jpg' %}" width="36" height="36" alt=""><span>PROSPECT<b>IQ</b></span></a>
+  <a href="#film" class="lp-brand" aria-label="ProspectIQ home"><img src="{% static 'img/emblem-glow.jpg' %}" width="36" height="36" alt=""><span>PROSPECT<b>IQ</b></span></a>
   <nav class="lp-links" id="lp-links" aria-label="Sections">
-    <a href="#story">How it works</a><a href="#agents">The team</a><a href="#evidence">Proof</a><a href="#capabilities">Features</a><a href="#product">The app</a>
+    <a href="#film">How it works</a><a href="#outreach">Outreach</a><a href="#agents">The team</a><a href="#capabilities">Features</a><a href="#product">The app</a>
   </nav>
   <div class="lp-actions">
     <button class="lp-icon" id="theme-toggle" aria-label="Toggle colour theme"><i data-lucide="sun-moon"></i></button>
@@ -26,71 +24,27 @@
     <button class="lp-icon lp-burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="lp-links"><i data-lucide="menu"></i></button>
   </div>
 </header>
-<div class="lp-rail" id="rail" aria-label="Story progress">{% for c in chapters %}<a href="#ch-{{ c.key }}" data-rail="{{ c.key }}"><i></i><span>{{ c.label }}</span></a>{% endfor %}</div>
 
 <main id="main" tabindex="-1">
-<!-- HERO -->
-<section class="hero" id="top">
-  <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="{% static 'img/frames/first-hero.jpg' %}" aria-hidden="true"><source src="{% static 'video/hero.mp4' %}" type="video/mp4"></video>
-  <div class="hero-shade"></div><div class="hero-spot" id="spot"></div>
-  <div class="hero-inner">
-    <h1 class="hero-h1"><span class="line"><span>Stop searching</span></span> <span class="line"><span>for leads.</span></span> <span class="line"><span class="grad">Start discovering</span></span> <span class="line"><span class="grad">opportunities.</span></span></h1>
-    <p class="hero-sub hero-reveal">ProspectIQ finds companies that could buy from you, researches each one, and shows the proof behind everything it says. You review the results and send the messages.</p>
-    <div class="hero-cta hero-reveal">
-      <a class="lp-btn lp-btn-primary lp-btn-lg magnetic" href="{% if user.is_authenticated %}{% url 'insights:overview' %}{% else %}{% url 'accounts:register' %}{% endif %}">Start Prospecting <i data-lucide="arrow-right"></i></a>
-      <a class="lp-btn lp-btn-glass lp-btn-lg" href="#story"><i data-lucide="play"></i>Explore How It Works</a>
-    </div>
-    <div class="hero-steps hero-reveal" aria-label="Three steps"><span><b>1</b>Describe your customer</span><span><b>2</b>Find companies</span><span><b>3</b>Review and message</span></div>
-  </div>
-  <a href="#story" class="scroll-cue" aria-label="Scroll to how it works"><span class="mouse"><i></i></span><span>Scroll to see how it works</span></a>
-</section>
-
-{% if story %}
-<section class="story-intro" id="our-story"><p class="eyebrow-lp">A short story</p><h2>Finding customers shouldn't feel like this.</h2><p>Meet Maya, a fictional founder. Scroll to follow her.</p></section>
-{% for c in story %}
-<section class="chapter story" id="ch-{{ c.key }}" data-chapter="{{ c.key }}" data-duration="6">
-  <div class="pin"><div class="chapter-grid">
-    <div class="chapter-copy"><p class="chap-n"><b>{{ forloop.counter }}</b><span>/ {{ story|length }} · Story</span></p><h2>{{ c.caption }}</h2><ul class="chap-points"></ul><span class="story-tag">Fictional story, for illustration.</span><br>
-      <button class="lp-btn lp-btn-glass lp-btn-sm play-toggle" type="button" aria-pressed="false" style="margin-top:1rem"><i data-lucide="play"></i><span>Play this scene</span></button></div>
-    <div class="film"><div class="film-bar"><span class="rec" data-state="paused"><i></i><em>FRAME 0{{ forloop.counter }} · PAUSED</em></span><span class="tc" data-tc>00:00.0</span></div>
-      <div class="film-screen"><img class="film-frame" src="{% static 'img/frames/first-'|add:c.key|add:'.jpg' %}" alt="" loading="lazy"><video class="film-video" muted playsinline preload="metadata" poster="{% static 'img/frames/frame-'|add:c.key|add:'.jpg' %}" aria-label="{{ c.caption }}"><source src="{% static 'video/'|add:c.key|add:'.mp4' %}" type="video/mp4"></video><div class="film-glint"></div></div>
-      <div class="film-progress"><i></i></div><div class="sprockets" aria-hidden="true"></div></div>
-  </div></div>
-</section>{% endfor %}
-{% endif %}
-
-<!-- STORY: frames that turn into video as you scroll -->
-<section class="story-intro" id="story">
-  <p class="eyebrow-lp">How it works</p>
-  <h2>Five steps. Scroll and each one plays.</h2>
-  <p>Each step starts as a still picture. As you scroll, it turns into a short film, so you always know what you are looking at.</p>
-</section>
-
-{% for c in chapters %}
-<section class="chapter" id="ch-{{ c.key }}" data-chapter="{{ c.key }}" data-duration="{{ c.duration }}">
-  <div class="pin">
-    <div class="chapter-grid">
-      <div class="chapter-copy">
-        <p class="chap-n"><b>{{ c.n }}</b><span>/ 05 · {{ c.label }}</span></p>
-        <h2>{{ c.title }}</h2>
-        <p class="chap-p">{{ c.copy }}</p>
-        <ul class="chap-points">{% for text, at in c.points %}<li data-at="{{ at }}"><i data-lucide="check"></i><span>{{ text }}</span></li>{% endfor %}</ul>
-        <button class="lp-btn lp-btn-glass lp-btn-sm play-toggle" type="button" aria-pressed="false"><i data-lucide="play"></i><span>Play this frame</span></button>
-      </div>
-      <div class="film">
-        <div class="film-bar"><span class="rec" data-state="paused"><i></i><em>FRAME {{ c.n }} · PAUSED</em></span><span class="tc" data-tc>00:00.0</span></div>
-        <div class="film-screen">
-          <img class="film-frame" src="{% static 'img/frames/first-'|add:c.key|add:'.jpg' %}" alt="Still frame of the {{ c.label|lower }} step: {{ c.title }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
-          <video class="film-video" muted playsinline preload="metadata" poster="{% static 'img/frames/frame-'|add:c.key|add:'.jpg' %}" aria-label="Short animation of the {{ c.label|lower }} step"><source src="{% static 'video/'|add:c.key|add:'.mp4' %}" type="video/mp4"></video>
-          <div class="film-glint"></div>
-        </div>
-        <div class="film-progress"><i></i></div>
-        <div class="sprockets" aria-hidden="true"></div>
-      </div>
-    </div>
+<!-- SCROLL FILM: the three clips as one frame sequence -->
+<section class="film-story" id="film" data-base="{% static 'film/' %}">
+  <h1 class="sr-only">Meet ProspectIQ, AI-powered customer acquisition intelligence. It finds the right prospects automatically: not random leads, verified relevance.</h1>
+  <div class="film-stage">
+    <canvas id="film-canvas" role="img" aria-label="Animation: ProspectIQ takes an ideal customer profile, scans company sources, lists matching prospects and shows the evidence and fit score for one of them."></canvas>
+    <div class="film-cue" id="film-cue">Scroll to play</div>
+    <div class="film-end" id="film-end"><a class="lp-btn lp-btn-primary lp-btn-lg" href="{% if user.is_authenticated %}{% url 'insights:overview' %}{% else %}{% url 'accounts:register' %}{% endif %}">Start Prospecting</a></div>
+    <div class="film-track" aria-hidden="true"><i id="film-bar"></i></div>
   </div>
 </section>
-{% endfor %}
+
+<!-- Only what the film does not show -->
+<section class="lp-section" id="outreach">
+  <div class="lp-wrap two">
+    <div><h2 class="lp-h2">You approve every word.</h2>
+      <p class="lp-lead">Drafts use only facts confirmed on the company’s website, in the tone you choose. You edit, approve and send from your own inbox. ProspectIQ never sends anything.</p></div>
+    <video class="send-video" autoplay muted loop playsinline preload="none" poster="{% static 'img/frames/frame-outreach.jpg' %}" aria-label="Reviewing and approving a draft message"><source src="{% static 'video/outreach.mp4' %}" type="video/mp4"></video>
+  </div>
+</section>
 
 <!-- AGENTS -->
 <section class="lp-section" id="agents">
@@ -114,36 +68,13 @@
   </div>
 </section>
 
-<!-- EVIDENCE -->
-<section class="lp-section lp-alt" id="evidence">
-  <div class="lp-wrap two">
-    <div><p class="eyebrow-lp reveal">Proof, not guesses</p><h2 class="lp-h2">No source, no claim.</h2>
-      <p class="lp-lead reveal">Every finding links to the page it came from and is checked against that page. You always see how sure the system is, and why.</p>
-      <ul class="class-list reveal">
-        <li><span class="pill pill-ok"><i data-lucide="badge-check"></i>Confirmed on their site</span><p>The page says it, and the quote was found word for word.</p></li>
-        <li><span class="pill pill-info"><i data-lucide="git-branch"></i>Likely</span><p>A reasonable conclusion drawn from a quoted passage.</p></li>
-        <li><span class="pill pill-warn"><i data-lucide="circle-help"></i>Unconfirmed guess</span><p>Clearly labelled, and never presented as a fact.</p></li>
-      </ul></div>
-    <div class="evidence-card reveal" aria-label="Example of the evidence panel">
-      <div class="ev-head"><span class="pill pill-ok"><i data-lucide="check"></i>Confirmed on their site</span><span class="pill pill-neutral">Confidence: Medium</span></div>
-      <p class="ev-statement">The site says the company is hiring dispatchers.</p>
-      <blockquote>“We are hiring dispatchers and two engineers.”</blockquote>
-      <dl><div><dt>Where it came from</dt><dd>northwind.example/careers</dd></div><div><dt>When</dt><dd>Publication date unavailable</dd></div><div><dt>Check</dt><dd class="ok-t">Quote found on the page</dd></div></dl>
-      <p class="ev-foot">Example layout using a fictional company.</p>
-    </div>
-  </div>
-</section>
-
 <!-- CAPABILITIES -->
 <section class="lp-section" id="capabilities">
   <div class="lp-wrap">
-    <p class="eyebrow-lp reveal">What you get</p><h2 class="lp-h2">Built to help you decide, not just collect names.</h2>
+    <p class="eyebrow-lp reveal">What you get</p><h2 class="lp-h2">Also in your workspace.</h2>
     <div class="cap-grid">
-      <article class="cap reveal"><img src="{% static 'img/art-icp.jpg' %}" alt="" loading="lazy" width="960" height="600"><div><h3>Your ideal customer</h3><p>Save one or more profiles. The one you pick guides every search, score and message.</p></div></article>
       <article class="cap reveal"><img src="{% static 'img/art-discovery.jpg' %}" alt="" loading="lazy" width="960" height="600"><div><h3>Find companies</h3><p>Search the web, upload a list, add one by hand, or paste a website. Duplicates are caught.</p></div></article>
-      <article class="cap reveal"><img src="{% static 'img/art-qualification.jpg' %}" alt="" loading="lazy" width="960" height="600"><div><h3>A fit score you can read</h3><p>A 0 to 100 score with a reason for every point. Missing information scores zero.</p></div></article>
       <article class="cap reveal"><img src="{% static 'img/art-contacts.jpg' %}" alt="" loading="lazy" width="960" height="600"><div><h3>Public contacts only</h3><p>Only details printed on their own pages, each with its source. Anything else says “Not found”.</p></div></article>
-      <article class="cap reveal"><img src="{% static 'img/art-outreach.jpg' %}" alt="" loading="lazy" width="960" height="600"><div><h3>Messages you approve</h3><p>Editable drafts in four tones, with earlier versions, an approval step and follow-up reminders.</p></div></article>
       <article class="cap reveal"><img src="{% static 'img/art-analytics.jpg' %}" alt="" loading="lazy" width="960" height="600"><div><h3>Honest results</h3><p>Every chart comes from your own records. Reply and win rates only use outcomes you enter.</p></div></article>
     </div>
   </div>
@@ -176,14 +107,14 @@
 <section class="cta">
   <video class="cta-video" autoplay muted loop playsinline preload="none" poster="{% static 'img/frames/first-hero.jpg' %}" aria-hidden="true" data-lazy-src="{% static 'video/hero.mp4' %}"></video>
   <div class="cta-shade"></div>
-  <div class="lp-wrap cta-in"><h2>Make your next message count.</h2><p>Describe your ideal customer and watch it work. Adding companies by hand or from a file needs no API key.</p>
-    <div class="hero-cta" style="justify-content:center"><a class="lp-btn lp-btn-primary lp-btn-lg magnetic" href="{% if user.is_authenticated %}{% url 'insights:overview' %}{% else %}{% url 'accounts:register' %}{% endif %}">Start Prospecting <i data-lucide="arrow-right"></i></a><a class="lp-btn lp-btn-glass lp-btn-lg" href="#story">Explore How It Works</a></div></div>
+  <div class="lp-wrap cta-in"><h2>Make your next message count.</h2><p>Describe your ideal customer and watch it work.</p>
+    <div class="hero-cta" style="justify-content:center"><a class="lp-btn lp-btn-primary lp-btn-lg magnetic" href="{% if user.is_authenticated %}{% url 'insights:overview' %}{% else %}{% url 'accounts:register' %}{% endif %}">Start Prospecting <i data-lucide="arrow-right"></i></a><a class="lp-btn lp-btn-glass lp-btn-lg" href="#film">Explore How It Works</a></div></div>
 </section>
 </main>
 
 <footer class="lp-footer"><div class="lp-wrap foot">
-  <div><a href="#top" class="lp-brand"><img src="{% static 'img/emblem-glow.jpg' %}" width="34" height="34" alt=""><span>PROSPECT<b>IQ</b></span></a><p>Find the right customers. Understand their businesses. Make every outreach count.</p></div>
-  <nav aria-label="Footer"><a href="#story">How it works</a><a href="#agents">Agents</a><a href="#capabilities">Capabilities</a><a href="{% url 'accounts:login' %}">Sign in</a><a href="{% url 'accounts:register' %}">Create account</a></nav>
-</div><p class="foot-note">Videos and screenshots use fictional sample companies (example domains). They illustrate the workflow and contain no real customer data. © <span id="yr">2026</span> PROSPECTIQ.</p></footer>
+  <div><a href="#film" class="lp-brand"><img src="{% static 'img/emblem-glow.jpg' %}" width="34" height="34" alt=""><span>PROSPECT<b>IQ</b></span></a><p>Find the right customers. Understand their businesses. Make every outreach count.</p></div>
+  <nav aria-label="Footer"><a href="#film">How it works</a><a href="#agents">Agents</a><a href="#capabilities">Capabilities</a><a href="{% url 'accounts:login' %}">Sign in</a><a href="{% url 'accounts:register' %}">Create account</a></nav>
+</div><p class="foot-note">The animations are concept visuals, and names and figures in them are not real results. Screenshots use fictional sample companies. They illustrate the workflow and contain no real customer data. © <span id="yr">2026</span> PROSPECTIQ.</p></footer>
 {% endblock %}
-{% block scripts %}<script src="{% static 'vendor/gsap.min.js' %}"></script><script src="{% static 'vendor/ScrollTrigger.min.js' %}"></script><script src="{% static 'vendor/SplitText.min.js' %}"></script><script src="{% static 'js/landing.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/gsap.min.js' %}"></script><script src="{% static 'vendor/ScrollTrigger.min.js' %}"></script><script src="{% static 'vendor/SplitText.min.js' %}"></script><script src="{% static 'js/landing.js' %}" defer></script><script src="{% static 'js/film.js' %}" defer></script>{% endblock %}

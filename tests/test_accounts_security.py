@@ -112,8 +112,6 @@ class OwnershipIsolationTests(TestCase):
         cfg.set_key("tvly-secret-key-1234"); cfg.save()
         self.assertNotIn("secret", cfg.api_key_encrypted)
         self.assertEqual(cfg.get_key(), "tvly-secret-key-1234")
-        page = self.client.get(reverse("accounts:integrations")).content.decode()
-        self.assertNotIn("tvly-secret-key-1234", page)
 
 
 class SSRFTests(TestCase):

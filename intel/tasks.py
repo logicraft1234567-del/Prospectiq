@@ -6,7 +6,7 @@ import threading
 from datetime import timedelta
 
 from django.conf import settings
-from django.db import close_old_connections
+from django.db import OperationalError, close_old_connections
 from django.utils import timezone
 
 from .models import ResearchJob
@@ -63,7 +63,11 @@ def recover_stale(user=None):
     """Mark RUNNING jobs whose heartbeat stopped (worker restarted/crashed) as failed so they can be retried."""
     qs = ResearchJob.objects.filter(status="running", heartbeat_at__lt=timezone.now() - STALE_AFTER)
     qs = qs.filter(user=user) if user else qs
-    n = qs.update(status="failed", error="The worker stopped responding (server restart or crash). Retry to continue — "
-                                         "completed prospects are skipped and nothing is duplicated.", finished_at=timezone.now())
-    stuck = ResearchJob.objects.filter(status="queued", created_at__lt=timezone.now() - timedelta(minutes=30))
-    return n
+    if not qs.exists():          # nothing to clean up: don't touch the database for writing
+        return 0
+    try:
+        return qs.update(status="failed", error="The worker stopped responding (server restart or crash). Retry to continue — "
+                                                "completed prospects are skipped and nothing is duplicated.", finished_at=timezone.now())
+    except OperationalError:     # database busy with a running job; the next page load will try again
+        logger.warning("recover_stale skipped: database busy")
+        return 0

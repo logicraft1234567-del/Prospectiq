@@ -54,7 +54,7 @@ def generate(request):
         return redirect("outreach:studio")
     draft, ex = generate_draft(request.user, prospect, _icp_for(request.user, prospect), channel, tone)
     msg = "Draft created. Review and edit it before using it." if draft.generated_by == "ai" else \
-        "Template draft created (no AI model configured or the model failed). Review and edit it."
+        "Draft created from a simple template. Review and edit it."
     messages.success(request, msg)
     log(request.user, "draft", f"Drafted {draft.get_channel_display().lower()} for {prospect.name}", prospect)
     return redirect(f"/outreach/?draft={draft.pk}")

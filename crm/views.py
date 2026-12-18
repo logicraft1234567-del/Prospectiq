@@ -13,7 +13,7 @@ from django.conf import settings
 
 from accounts.ratelimit import ratelimit
 from intel.models import ResearchJob
-from intel.providers import get_search_providers, provider_status
+from intel.providers import get_search_providers
 from intel.tasks import create_job, enqueue
 from . import csvio
 from .forms import ContactForm, ICPForm, ProspectForm, WebDiscoveryForm, WebsiteForm
@@ -117,8 +117,7 @@ def discover(request):
     saved = Prospect.objects.filter(user=user, source__in=["web", "website"]).order_by("-discovered_at")[:30] if tab == "saved" else []
     return render(request, "crm/discover.html", {
         "tab": tab, "tabs": DISCOVER_TABS, "web_form": web_form, "site_form": site_form, "prospect_form": prospect_form,
-        "has_icp": icps.exists(), "has_search": bool(providers), "saved": saved, "active": "discover",
-        "providers": [p for p in provider_status(user) if p["name"] != "groq"]})
+        "has_icp": icps.exists(), "has_search": bool(providers), "saved": saved, "active": "discover"})
 
 
 @ratelimit("job_start", limit=12, window=600, per_user=True)

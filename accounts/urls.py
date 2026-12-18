@@ -20,7 +20,5 @@ urlpatterns = [
         template_name="accounts/password_reset_complete.html"), name="password_reset_complete"),
     path("settings/", views.settings_view, name="settings"),
     path("settings/export/", views.export_data, name="export_data"),
-    path("integrations/", views.integrations, name="integrations"),
-    path("integrations/<str:provider>/", views.integration_save, name="integration_save"),
     path("notifications/read/", views.notifications_read, name="notifications_read"),
 ]

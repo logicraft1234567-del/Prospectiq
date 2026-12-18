@@ -4,7 +4,7 @@
 {% block content %}
 <a href="{% url 'crm:icp_list' %}" class="text-sm muted inline-flex items-center gap-1 mb-3"><i data-lucide="arrow-left" style="width:14px;height:14px"></i>Back</a>
 <div class="page-head"><div><h1 class="h-page">{% if obj %}Edit “{{ obj.name }}”{% else %}Describe your ideal customer{% endif %}</h1><p>Fill in the basics and save. You can add more detail later. Anything left blank is treated as unknown, never as a match.</p></div></div>
-<form method="post" class="form" novalidate>{% csrf_token %}
+<form method="post" class="form" novalidate {% if obj %}data-no-wizard{% endif %}>{% csrf_token %}
   {% if form.non_field_errors %}<div class="alert alert-danger mb-4" role="alert">{{ form.non_field_errors }}</div>{% endif %}
   <div class="grid xl:grid-cols-[1fr_340px] gap-6 items-start">
     <div class="space-y-4">

@@ -142,3 +142,13 @@ body.landing{background:var(--bg);overflow-x:clip}
 .hero-steps{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.6rem}.hero-steps span{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem .85rem;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:.85rem;color:#D7E2FA}.hero-steps b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#22D3EE;color:#06223a;font:700 .72rem Sora}
 .chapter.story .chap-p{display:none}.chapter.story h2{font-size:clamp(1.5rem,2.8vw,2.3rem);line-height:1.2}.chapter.story .chap-points{display:none}.chapter.story .film{box-shadow:0 40px 80px -30px rgba(6,13,31,.85)}
 .story-tag{display:inline-block;margin-top:1rem;font-size:.75rem;color:var(--text-3)}
+
+/* scroll film */
+.film-story{position:relative;height:900vh;background:#060D1F}
+.film-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+#film-canvas{display:block;width:100%;height:100%}
+.film-cue,.film-end{position:absolute;left:0;right:0;bottom:calc(1.6rem + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:.8rem;flex-wrap:wrap;color:#C7D6F5;transition:opacity .4s,visibility .4s}
+.film-cue.gone,.film-end{opacity:0;visibility:hidden}.film-end.show{opacity:1;visibility:visible}
+.film-track{position:absolute;left:0;right:0;bottom:0;height:3px}.film-track i{display:block;height:100%;width:0;background:#38BDF8}
+.send-video{width:100%;border-radius:18px;border:1px solid var(--border-strong);box-shadow:var(--shadow-lg);display:block}
+.film-stage::before{content:"";position:absolute;left:0;right:0;top:0;height:110px;background:linear-gradient(#060D1F,transparent);pointer-events:none}

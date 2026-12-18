@@ -53,7 +53,7 @@
     steps.forEach(s => { s.box.classList.add('wz-step'); s.box.classList.remove('md:col-span-2'); stage.appendChild(s.box); });
     if (review) stage.appendChild(summary);
     // hide the old layout (headings, grids, side column); keep hidden inputs and form-wide errors
-    Array.from(form.children).forEach(c => { if (c.tagName !== 'INPUT' && !c.matches('.alert') && !c.contains(submit)) c.hidden = true; });
+    Array.from(form.children).forEach(c => { if (c.tagName !== 'INPUT' && c.tagName !== 'P' && !c.matches('.alert') && !c.contains(submit)) c.hidden = true; });
     let keep = submit; while (keep.parentElement !== form) keep = keep.parentElement;
     keep.hidden = true;
     nav.append(back, finish, next, submit); submit.classList.remove('w-full', 'flex-1');

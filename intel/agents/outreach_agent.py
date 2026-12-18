@@ -60,7 +60,7 @@ def template_draft(user, prospect, icp, channel, tone, findings, signals, contac
     else:
         body = f"{greet}\n\n{opener} {line}\n\n{offer}\n\n{close}\n\nBest,\n{sign}"
     subject = f"A question for {prospect.name}" if channel in ("email", "followup") else ""
-    why = ("Built from a template because no AI model is configured. It quotes only text found on a public page "
+    why = ("Built from a simple template. It quotes only text found on a public page "
            + (f"({(signals[0] if signals else findings[0]).source.url})" if (signals or findings) and (signals[0] if signals else findings[0]).source else "")
            + "; it makes no claim about the company's problems." if (signals or findings) else
            "Built from a template. No verified research exists for this prospect yet, so the message makes no specific claims about the company. Run research for a more relevant draft.")

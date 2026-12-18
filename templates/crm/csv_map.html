@@ -4,7 +4,7 @@
 {% block content %}
 <h1 class="h-page mb-1">Map your columns</h1>
 <p class="muted mb-6">{{ filename }} · {{ total }} row{{ total|pluralize }}. Match each field, then validate before importing.</p>
-<form method="post" class="form" novalidate>{% csrf_token %}
+<form method="post" class="form" novalidate data-no-wizard>{% csrf_token %}
 <div class="grid lg:grid-cols-[360px_1fr] gap-6 items-start">
   <section class="card card-pad"><h2 class="font-display font-semibold mb-4">Column mapping</h2>
     <div class="space-y-3">{% for key, label, idx in field_rows %}

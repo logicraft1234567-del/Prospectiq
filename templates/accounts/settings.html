@@ -9,7 +9,7 @@
   </div>
   <div class="card-pad" role="tabpanel" id="panel" aria-labelledby="tab-{{ tab }}" style="max-width:640px">
   {% if tab == 'profile' %}
-    <form method="post" class="form space-y-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="profile">
+    <form method="post" class="form space-y-4" novalidate data-no-wizard>{% csrf_token %}<input type="hidden" name="action" value="profile">
       {% for f in profile_form %}{% include "partials/field.html" with field=f %}{% endfor %}
       <button class="btn btn-primary" type="submit">Save profile</button></form>
   {% elif tab == 'appearance' %}

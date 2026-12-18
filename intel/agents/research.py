@@ -137,7 +137,7 @@ class ResearchAgent(BaseAgent):
 
     def _news(self, prospect, notes):
         if not self.ctx.providers:
-            notes.append("No search provider configured, so recent news was not searched.")
+            notes.append("Recent news wasn’t checked.")
             return 0
         made = 0
         key = name_key(prospect.name)

@@ -2,7 +2,7 @@
 {% block title %}Create account{% endblock %}
 {% block content %}
 <h1 class="font-display text-3xl font-bold">Create your account</h1>
-<p class="muted mt-2 mb-7">Free to start. Manual entry and CSV import work without any API keys.</p>
+<p class="muted mt-2 mb-7">Free to start.</p>
 <form method="post" class="form space-y-4" novalidate>
   {% csrf_token %}
   {% for f in form %}{% include "partials/field.html" with field=f %}{% endfor %}

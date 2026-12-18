@@ -26,7 +26,8 @@
 
   /* ---------- nav ---------- */
   const nav = $('#nav'), burger = $('#burger'), links = $('#lp-links');
-  const onScrollNav = () => nav.classList.toggle('scrolled', scrollY > 40);
+  const film = $("#film");
+  const onScrollNav = () => nav.classList.toggle("scrolled", film ? film.getBoundingClientRect().bottom < 80 : scrollY > 40);
   addEventListener('scroll', onScrollNav, { passive: true }); onScrollNav();
   if (burger) {
     burger.addEventListener('click', () => { const o = links.classList.toggle('open'); burger.setAttribute('aria-expanded', String(o)); });
@@ -102,8 +103,8 @@
       setRec(c, p < .14 ? 'paused' : p > .96 ? 'done' : 'playing');
       c.prog.style.width = (clamp((p - .2) / .74) * 100) + '%';
     });
-    if (activeKey) railLinks.forEach(a => { const i = chaps.findIndex(c => c.key === a.dataset.rail), ai = chaps.findIndex(c => c.key === activeKey); a.classList.toggle('active', i === ai); a.classList.toggle('done', i < ai); });
-    rail.classList.toggle('show', !!activeKey);
+    if (rail && activeKey) railLinks.forEach(a => { const i = chaps.findIndex(c => c.key === a.dataset.rail), ai = chaps.findIndex(c => c.key === activeKey); a.classList.toggle('active', i === ai); a.classList.toggle('done', i < ai); });
+    rail && rail.classList.toggle('show', !!activeKey);
   }
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); update();

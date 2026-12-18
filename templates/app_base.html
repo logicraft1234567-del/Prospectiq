@@ -57,7 +57,9 @@
       </div>
     </div>
   </header>
-  <main id="main" class="page" tabindex="-1">{% block content %}{% endblock %}</main>
+  <main id="main" class="page" tabindex="-1">{% if flow %}
+    <nav class="flow" aria-label="Your progress"><ol>{% for s in flow.steps %}<li class="{% if s.done %}done{% elif s.now %}now{% endif %}"><a href="{{ s.url }}" {% if s.now %}aria-current="step"{% endif %}><b>{% if s.done %}✓{% else %}{{ s.n }}{% endif %}</b><span>{{ s.label }}</span></a></li>{% endfor %}</ol>
+      {% if active_jobs_count %}<a class="btn btn-ghost btn-sm" href="{% url 'insights:activity' %}">Research is running: watch it</a>{% else %}<a class="btn btn-primary btn-sm" href="{{ flow.next.url }}">Next: {{ flow.next.label }}</a>{% endif %}</nav>{% endif %}{% block content %}{% endblock %}</main>
 </div>
 <dialog class="cmd" id="cmd" aria-label="Jump to a page"><input id="cmd-q" type="text" placeholder="Where do you want to go?" autocomplete="off" aria-label="Search pages"><ul id="cmd-list" role="listbox">
   {% for url, label, icon, key in nav_items %}<li><a href="{% url url %}" role="option"><i data-lucide="{{ icon }}"></i>{{ label }}</a></li>{% endfor %}

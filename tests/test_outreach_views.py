@@ -85,7 +85,7 @@ class PagesAndApiTests(TestCase):
 
     def test_all_pages_render_empty(self):
         for name in ["insights:overview", "crm:discover", "crm:prospects", "crm:icp_list", "crm:icp_new", "intel:reports", "outreach:studio",
-                     "insights:activity", "insights:analytics", "accounts:integrations", "accounts:settings", "landing:home"]:
+                     "insights:activity", "insights:analytics", "accounts:settings", "landing:home"]:
             r = self.client.get(reverse(name)); self.assertEqual(r.status_code, 200, name)
         for tab in ("web", "website", "csv", "manual", "saved"):
             self.assertEqual(self.client.get(reverse("crm:discover"), {"tab": tab}).status_code, 200, tab)
@@ -118,20 +118,6 @@ class PagesAndApiTests(TestCase):
         self.assertEqual(self.client.post("/api/prospects/", {"name": "  "}, content_type="application/json").status_code, 400)
         self.assertEqual(self.client.get(f"/api/prospects/{pid}/findings/").json(), [])
         self.client.logout(); self.assertIn(self.client.get("/api/prospects/").status_code, (401, 403))
-
-    def test_notifications_and_integration_validation_honesty(self):
-        from accounts.models import IntegrationConfiguration
-        r = self.client.post(reverse("accounts:integration_save", args=["tavily"]), {"api_key": "bad", "action": "save"}, follow=True)
-        cfg = IntegrationConfiguration.objects.get(user=self.u, provider="tavily")
-        with mock.patch("requests.post") as post:
-            post.return_value.status_code = 401
-            self.client.post(reverse("accounts:integration_save", args=["tavily"]), {"api_key": "bad", "action": "save"})
-        cfg.refresh_from_db(); self.assertEqual(cfg.status, "failed")
-        with mock.patch("requests.post") as post:
-            post.return_value.status_code = 200; post.return_value.json.return_value = {"results": []}
-            self.client.post(reverse("accounts:integration_save", args=["tavily"]), {"api_key": "good-key-1234", "action": "save"})
-        cfg.refresh_from_db(); self.assertEqual(cfg.status, "connected")
-        self.assertContains(self.client.get(reverse("accounts:integrations")), "Connected")
 
     def test_analytics_reflect_real_records_only(self):
         d = self.client.get(reverse("insights:analytics_json")).json(); self.assertEqual(d["total"], 0); self.assertIsNone(d["conversion"]["response_rate"])

@@ -126,45 +126,6 @@ def export_data(request):
     return resp
 
 
-# ---------------- Integrations ----------------
-@login_required
-def integrations(request):
-    from intel.providers import provider_status
-    return render(request, "accounts/integrations.html", {"providers": provider_status(request.user), "active": "integrations"})
-
-
-@login_required
-@require_POST
-@ratelimit("integration", limit=20, window=300, per_user=True)
-def integration_save(request, provider):
-    from intel.providers import validate_provider
-    if provider not in dict(IntegrationConfiguration.PROVIDERS):
-        return redirect("accounts:integrations")
-    cfg, _ = IntegrationConfiguration.objects.get_or_create(user=request.user, provider=provider)
-    action = request.POST.get("action", "save")
-    if action == "disconnect":
-        cfg.api_key_encrypted = ""
-        cfg.status, cfg.status_message = "unconfigured", ""
-        cfg.save()
-        messages.success(request, "Your saved key was removed. The server default (if any) is used instead.")
-        return redirect("accounts:integrations")
-    key = request.POST.get("api_key", "").strip()
-    if key:
-        cfg.set_key(key)
-    if provider == "groq":
-        cfg.model_name = request.POST.get("model_name", "").strip()[:80]
-    cfg.enabled = request.POST.get("enabled", "on") == "on"
-    cfg.save()
-    ok, msg = validate_provider(request.user, provider)
-    cfg.refresh_from_db()
-    cfg.status = "connected" if ok else "failed"
-    cfg.status_message = msg[:300]
-    cfg.last_validated_at = timezone.now()
-    cfg.save()
-    (messages.success if ok else messages.error)(request, msg)
-    return redirect("accounts:integrations")
-
-
 # ---------------- Notifications ----------------
 @login_required
 @require_POST

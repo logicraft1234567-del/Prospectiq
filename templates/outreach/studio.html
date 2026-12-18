@@ -4,14 +4,14 @@
 {% block crumb %}Messages{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1 class="h-page">Messages</h1><p>Drafts use only facts confirmed on a company's website. You edit and approve them, then send them yourself. <strong>ProspectIQ never sends anything.</strong></p></div></div>
-{% if not ai_ready %}<div class="hint mb-5"><i data-lucide="info"></i><span>No AI writer is connected, so drafts use a simple template. <a href="{% url 'accounts:integrations' %}">Connect Groq</a> for tailored drafts.</span></div>{% endif %}
+{% if not ai_ready %}<div class="hint mb-5"><i data-lucide="info"></i><span>These drafts start from a simple template. Read and edit them before you approve.</span></div>{% endif %}
 <div class="grid xl:grid-cols-[340px_1fr] gap-5 items-start">
   <aside class="space-y-5">
-    <form method="post" action="{% url 'outreach:generate' %}" class="card card-pad form space-y-3">{% csrf_token %}<h2 class="font-display font-semibold">Write a new message</h2>
+    <form method="post" action="{% url 'outreach:generate' %}" class="card card-pad form space-y-3" data-no-wizard>{% csrf_token %}<h2 class="font-display font-semibold">Write a new message</h2>
       {% if prospects %}<div><label for="g-p">Company</label><select id="g-p" name="prospect" required>{% for p in prospects %}<option value="{{ p.id }}" {% if preselect == p.id|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div>
       <div class="grid grid-cols-2 gap-3"><div><label for="g-c">Channel</label><select id="g-c" name="channel">{% for v, l in channels %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div><div><label for="g-t">Tone</label><select id="g-t" name="tone">{% for v, l in tones %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div></div>
       <button class="btn btn-primary w-full" data-loading-text="Drafting…"><i data-lucide="sparkles"></i>Write draft</button>
-      {% else %}<p class="text-sm muted">Add a prospect first, then come back to draft a message.</p><a class="btn btn-primary btn-sm" href="{% url 'crm:discover' %}">Add prospects</a>{% endif %}</form>
+      {% else %}<p class="text-sm muted">Add a company first, then come back to draft a message.</p><a class="btn btn-primary btn-sm" href="{% url 'crm:discover' %}">Add companies</a>{% endif %}</form>
     <section class="card"><div class="card-pad pb-2 flex items-center justify-between"><h2 class="font-display font-semibold">Your drafts</h2>
       <form method="get" class="form"><select name="status" onchange="this.form.submit()" aria-label="Filter drafts" style="min-height:34px;width:auto;font-size:.8rem"><option value="">All</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form></div>
       <div class="max-h-[460px] overflow-y-auto px-3 pb-3">{% for d in drafts %}<a href="?draft={{ d.pk }}" class="block rounded-xl p-3 mb-1.5" style="text-decoration:none;color:inherit;{% if selected and selected.pk == d.pk %}background:var(--brand-soft);outline:1px solid var(--brand){% else %}background:var(--surface-2){% endif %}">
@@ -24,7 +24,7 @@
       <div class="flex flex-wrap items-center gap-2 mb-4"><h2 class="font-display font-semibold text-lg mr-2"><a href="{% url 'crm:prospect_detail' selected.prospect.pk %}" style="color:inherit">{{ selected.prospect.name }}</a></h2>
         <span class="badge {{ selected.status|status_class }}">{{ selected.get_status_display }}</span><span class="badge b-neutral">{{ selected.get_channel_display }}</span>
         <span class="badge {% if selected.generated_by == 'ai' %}b-info{% else %}b-neutral{% endif %}">{% if selected.generated_by == 'ai' %}<i data-lucide="sparkles"></i>AI draft{% elif selected.generated_by == 'template' %}Template draft{% else %}Written by you{% endif %}</span><span class="text-xs faint ml-auto">v{{ selected.version }}</span></div>
-      <form method="post" action="{% url 'outreach:draft_action' selected.pk %}" class="form space-y-3">{% csrf_token %}<input type="hidden" name="action" value="save">
+      <form method="post" action="{% url 'outreach:draft_action' selected.pk %}" class="form space-y-3" data-no-wizard>{% csrf_token %}<input type="hidden" name="action" value="save">
         {% if selected.channel == 'email' or selected.channel == 'followup' %}<div><label for="e-sub">Subject</label><input type="text" id="e-sub" name="subject" value="{{ selected.subject }}"></div>{% endif %}
         <div><label for="e-body">Message</label><textarea id="e-body" name="body" rows="12" required>{{ selected.body }}</textarea></div>
         <div class="flex flex-wrap gap-2"><button class="btn btn-primary" data-loading-text="Saving…"><i data-lucide="save"></i>Save draft</button>

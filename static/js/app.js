@@ -122,7 +122,7 @@
         const r = await fetch('/prospects/move/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf(), 'x-requested-with': 'fetch' }, body: JSON.stringify({ id: card.dataset.id, status: col.dataset.status }) });
         const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Move failed');
         toast('success', 'Moved to ' + j.label + '.'); updateCounts();
-      } catch (err) { from.appendChild(card); toast('error', err.message); }
+      } catch (err) { from.appendChild(card); toast('error', 'That didn’t save. Check your connection and try again.'); }
     });
   });
   function updateCounts() { $$('.kcol').forEach(c => { const n = $$('.kcard', c).length; $('.kcount', c).textContent = n; }); }
@@ -134,7 +134,7 @@
       const r = await fetch('/prospects/move/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() }, body: JSON.stringify({ id: card.dataset.id, status: s.value }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error);
       $('.kbody', col).appendChild(card); updateCounts(); toast('success', 'Moved to ' + j.label + '.');
-    } catch (err) { s.value = from.closest('.kcol').dataset.status; toast('error', err.message || 'Move failed'); }
+    } catch (err) { s.value = from.closest('.kcol').dataset.status; toast('error', 'That didn’t save. Check your connection and try again.'); }
   });
 
   /* ---------- scroll reveal ---------- */
@@ -197,7 +197,6 @@
       $('#job-bar').style.width = d.progress + '%'; $('#job-pct').textContent = d.progress + '%'; $('#job-step').textContent = d.step || '';
       const b = $('#job-status'); b.className = 'badge ' + (BADGE[d.status] || 'b-neutral'); b.innerHTML = (d.active ? '<span class="dot pulse"></span>' : '') + esc(d.status_label);
       $('#job-tokens').textContent = (d.tokens_in + d.tokens_out) ? (d.tokens_in + d.tokens_out).toLocaleString() + ' tokens' : 'No token data (provider reported none)';
-      const er = $('#job-error'); er.hidden = !d.error; er.querySelector('pre').textContent = d.error || '';
       const sig = JSON.stringify(d.executions.map(e => [e.id, e.status, e.summary, e.attempts]));
       if (sig !== lastSig) {
         lastSig = sig;
@@ -214,7 +213,7 @@
       $('#job-actions-active').hidden = !d.active; $('#job-actions-retry').hidden = d.active || !['failed', 'review', 'cancelled'].includes(d.status);
     }
     async function poll() {
-      try { const r = await fetch(url, { headers: { 'x-requested-with': 'fetch' } }); if (r.ok) { const d = await r.json(); render(d); if (!d.active) { if (jp.dataset.wasActive) { toast(d.status === 'completed' ? 'success' : 'warning', 'Research ' + d.status_label.toLowerCase() + '.'); jp.dataset.wasActive = ''; } return; } jp.dataset.wasActive = '1'; } }
+      try { const r = await fetch(url, { headers: { 'x-requested-with': 'fetch' } }); if (r.ok) { const d = await r.json(); render(d); if (!d.active) { if (jp.dataset.wasActive) { toast(d.status === 'completed' ? 'success' : 'warning', 'Research ' + d.status_label.toLowerCase() + '.'); jp.dataset.wasActive = ''; location.reload(); } return; } jp.dataset.wasActive = '1'; } }
       catch (e) { /* transient network error: keep polling */ }
       timer = setTimeout(poll, 1800);
     }

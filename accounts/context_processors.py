@@ -9,7 +9,6 @@ NAV = [
     ("outreach:studio", "Messages", "send", "outreach"),
     ("insights:activity", "Research activity", "activity", "activity"),
     ("insights:analytics", "Results", "chart-no-axes-combined", "analytics"),
-    ("accounts:integrations", "Connections", "plug-zap", "integrations"),
     ("accounts:settings", "Settings", "settings", "settings"),
 ]
 
@@ -23,5 +22,7 @@ def app_shell(request):
         ctx["recent_notifications"] = list(qs[:6])
         from intel.models import ResearchJob
         ctx["active_jobs_count"] = ResearchJob.objects.filter(user=u, status__in=["queued", "running"]).count()
+        from insights.guidance import workflow
+        ctx["flow"] = workflow(u)
         ctx["theme_pref"] = getattr(getattr(u, "profile", None), "theme", "system")
     return ctx

@@ -19,6 +19,7 @@ from outreach.models import OutreachDraft
 
 AGENT_LABELS = {"discovery": "Finding companies", "research": "Reading their website", "qualification": "Scoring the fit", "opportunity": "Spotting buying signals",
                 "contact": "Finding public contacts", "verification": "Fact-checking", "outreach": "Writing a message", "orchestrator": "Coordinating"}
+from .guidance import explain
 
 
 def next_step(u):
@@ -97,14 +98,22 @@ def activity(request):
                                                        "tokens": tokens, "active": "activity", "any_active": jobs.filter(status__in=["queued", "running"]).exists()})
 
 
+def _problem_text(job):
+    """The specific step errors say more than the job's summary line."""
+    steps = [e for e in job.executions.values_list("error", flat=True) if e]
+    notes = [l for l in (job.error or "").splitlines() if not steps or "agents failed" not in l]
+    return "\n".join(steps + notes)
+
+
 def _job_payload(job):
+    from .guidance import friendly
     ex = list(job.executions.select_related("prospect"))
     return {
         "id": job.id, "status": job.status, "status_label": job.get_status_display(), "progress": job.progress,
-        "step": job.current_step, "error": job.error, "active": job.active, "duration": job.duration_seconds,
+        "step": "Stopped before finishing" if job.status == "failed" else job.current_step, "error": friendly(job.error), "active": job.active, "duration": job.duration_seconds,
         "tokens_in": job.tokens_in, "tokens_out": job.tokens_out,
         "executions": [{"id": e.id, "agent": AGENT_LABELS.get(e.agent, e.agent), "key": e.agent, "status": e.status,
-                        "status_label": e.get_status_display(), "summary": e.summary, "error": e.error, "attempts": e.attempts,
+                        "status_label": e.get_status_display(), "summary": e.summary, "error": friendly(e.error), "attempts": e.attempts,
                         "prospect": e.prospect.name if e.prospect else "", "prospect_id": e.prospect_id, "ai": e.used_ai,
                         "ms": e.duration_ms, "tokens": e.tokens_in + e.tokens_out,
                         "started": timezone.localtime(e.started_at).strftime("%H:%M:%S")} for e in ex]}
@@ -115,7 +124,7 @@ def job_detail(request, pk):
     job = get_object_or_404(ResearchJob, pk=pk, user=request.user)
     recover_stale(request.user)
     job.refresh_from_db()
-    return render(request, "insights/job_detail.html", {"job": job, "payload": _job_payload(job), "active": "activity"})
+    return render(request, "insights/job_detail.html", {"job": job, "payload": _job_payload(job), "problems": explain(_problem_text(job)), "active": "activity"})
 
 
 @login_required

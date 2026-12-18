@@ -17,3 +17,14 @@
 .pw-checks li::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--border-strong);transition:.25s}
 .pw-checks li.ok{color:var(--text)}.pw-checks li.ok::before{background:var(--ok);border-color:var(--ok);transform:scale(1.1)}
 @media(prefers-reduced-motion:reduce){.wz-from-right,.wz-from-left{animation:none}.wz-bar i{transition:none}}
+.flow{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.flow ol{display:flex;gap:.35rem 1rem;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.flow a{display:flex;gap:.4rem;align-items:center;font-size:.85rem;color:var(--text-3);text-decoration:none}
+.flow b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;background:var(--surface-3)}
+.flow .done b{background:var(--ok);color:#fff}.flow .now a{color:var(--text);font-weight:600}.flow .now b{background:var(--primary);color:#fff}
+@media(max-width:640px){.flow li:not(.now) span{display:none}}
+
+/* layout fixes */
+.flow a.btn-primary{color:#fff}
+.flow a.btn{font-size:.85rem}
+.page .grid>*{min-width:0}

@@ -32,6 +32,11 @@ def clean_company_name(title: str, url: str) -> str:
     return t
 
 
+# Titles of "Top 10 ... companies" articles: these are lists about companies, not companies.
+LISTICLE = re.compile(r"\b(top|best|leading)\b.{0,60}\b(companies|firms|startups|agencies)\b.{0,30}(\b20\d\d\b|$)|^\s*\d+\+?\s+(top|best|leading)\b|"
+                      r"\btop\s+\d+|\blist of\b|how to choose|ultimate guide|what they are", re.I)
+
+
 class DiscoveryAgent(BaseAgent):
     name, label = "discovery", "Discovery Agent"
     uses_ai = True
@@ -64,8 +69,7 @@ class DiscoveryAgent(BaseAgent):
     def execute(self, prospect=None, execution=None, params=None, **kw):
         params = params or {}
         if not self.ctx.providers:
-            raise StepFailed("No search provider is configured. Add a Tavily key in Integrations, "
-                             "or import prospects from CSV / add them manually.")
+            raise StepFailed("No search provider is configured. Upload a list or add companies by hand.")
         queries = self.build_queries(params)
         limit = max(3, min(int(params.get("max_prospects") or 8), 20))
         results, errors = {}, []
@@ -74,7 +78,7 @@ class DiscoveryAgent(BaseAgent):
                 try:
                     for r in prov.search(q, 10):
                         dom = normalize_domain(r.url)
-                        if not dom or any(dom == b or dom.endswith("." + b) for b in BLOCKED_DOMAINS):
+                        if not dom or LISTICLE.search(r.title or "") or any(dom == b or dom.endswith("." + b) for b in BLOCKED_DOMAINS):
                             continue
                         results.setdefault(dom, (r, q))
                     break

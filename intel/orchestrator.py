@@ -1,6 +1,7 @@
 """Orchestrator Agent: real application logic that sequences agents, persists intermediate state and recovers from failure."""
 import logging
 
+from insights.guidance import friendly
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
@@ -153,7 +154,7 @@ def run_job(job_id):
         notify(job.user, title, f"{job.title or job.get_kind_display()}: {len(done)} of {len(prospects)} prospect(s) fully processed.", level, f"/activity/{job.pk}/")
     except StepFailed as exc:
         job.status, job.error = J.FAILED, str(exc)
-        notify(job.user, "Research failed", str(exc)[:300], "error", f"/activity/{job.pk}/")
+        notify(job.user, "Research didn’t finish", friendly(str(exc)), "error", f"/activity/{job.pk}/")
     except Exception as exc:  # noqa: BLE001
         logger.exception("job %s crashed", job.pk)
         job.status, job.error = J.FAILED, f"Unexpected error: {exc.__class__.__name__}: {exc}"

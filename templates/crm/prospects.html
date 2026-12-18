@@ -38,7 +38,7 @@
         </div>{% endfor %}</div></section>{% endfor %}
   </div>
 {% else %}
-<form method="post" action="{% url 'crm:bulk' %}" class="form">{% csrf_token %}
+<form method="post" action="{% url 'crm:bulk' %}" class="form" data-no-wizard>{% csrf_token %}
   <div class="card mb-3" id="bulk-bar" hidden><div class="card-pad py-3 flex flex-wrap items-center gap-2"><strong id="bulk-count" class="text-sm mr-2"></strong>
     <input type="text" name="tags" class="input" style="width:170px;min-height:36px" placeholder="tag1, tag2" aria-label="Tags to add">
     <button class="btn btn-ghost btn-sm" name="action" value="tag"><i data-lucide="tag"></i>Add tags</button>
